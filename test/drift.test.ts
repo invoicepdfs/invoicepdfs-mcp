@@ -18,8 +18,14 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { BY_ID, OPERATIONS, specPath } from "../src/operations.ts";
-import { PROMOTED, PROMOTED_IDS, TRANSITIONS } from "../src/manifest.ts";
-import { findOperation } from "../src/tools/findOperation.ts";
+import { PROMOTED, PROMOTED_IDS, READ_ONLY_POST, TRANSITIONS } from "../src/manifest.ts";
+import {
+  CALL_READ_TOOL,
+  CALL_WRITE_TOOL,
+  callToolFor,
+  findOperation,
+  isReadOnly,
+} from "../src/tools/findOperation.ts";
 import { documentRenderSchema } from "../src/tools/documentRender.ts";
 import {
   documentTransitionDescription,
@@ -91,7 +97,8 @@ test("promoted tool names are unique and do not collide with the built-ins", () 
     ...PROMOTED.map((t) => t.name),
     "document_transition",
     "find_operation",
-    "call_operation",
+    CALL_READ_TOOL,
+    CALL_WRITE_TOOL,
   ];
   assert.equal(new Set(names).size, names.length, "duplicate tool name");
 });
@@ -99,8 +106,8 @@ test("promoted tool names are unique and do not collide with the built-ins", () 
 test("the tool list stays under the smallest client cap", () => {
   // Cursor is the tightest at roughly 40. Exceeding it silently truncates the
   // list, which is worse than failing here.
-  // +3: document_transition, find_operation, call_operation.
-  const total: number = PROMOTED.length + 3;
+  // +4: document_transition, find_operation, call_operation, call_write_operation.
+  const total: number = PROMOTED.length + 4;
   assert.ok(total <= 40, `${total} tools offered — over Cursor's ~40 cap`);
 });
 
@@ -244,4 +251,36 @@ test("the version advertised over MCP is the package's", () => {
       "stale the first time `npm version` runs, and the release then announces " +
       "the previous one over MCP.",
   );
+});
+
+
+test("every read-only POST the manifest names is a real POST operation", () => {
+  // A renamed handler would otherwise silently turn a pure computation back
+  // into a "destructive" tool, or worse, leave a stale id that means nothing.
+  for (const id of READ_ONLY_POST) {
+    assert.ok(BY_ID[id], `readOnlyPost names "${id}", which is not in openapi.json`);
+    assert.equal(BY_ID[id].method.toLowerCase(), "post", `${id} is not a POST`);
+  }
+});
+
+test("reads go to call_operation and everything else to call_write_operation", () => {
+  // Anthropic's Connectors Directory rejects one tool that can both read and
+  // change data; the split is only honest if every operation lands on one side.
+  const get = OPERATIONS.find((o) => o.method.toLowerCase() === "get")!;
+  const del = OPERATIONS.find((o) => o.method.toLowerCase() === "delete")!;
+  assert.equal(callToolFor(get), CALL_READ_TOOL);
+  assert.equal(callToolFor(del), CALL_WRITE_TOOL);
+  assert.equal(isReadOnly(BY_ID.calculate_document), true, "a pure POST is read-only");
+  assert.equal(isReadOnly(BY_ID.preview_template), false, "preview_template renders and meters");
+  for (const op of OPERATIONS) {
+    assert.ok([CALL_READ_TOOL, CALL_WRITE_TOOL].includes(callToolFor(op)), op.operationId);
+  }
+});
+
+test("find_operation tells the model which tool runs each match", () => {
+  const result = findOperation("delete customer");
+  assert.ok(result.matches.length, "nothing matched");
+  for (const match of result.matches) {
+    assert.equal(match.runWith, callToolFor(BY_ID[match.operation]), match.operation);
+  }
 });

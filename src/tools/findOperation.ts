@@ -15,7 +15,41 @@
  * everything it needs to call one without a second round trip.
  */
 
+import { READ_ONLY_POST } from "../manifest.js";
 import { OPERATIONS, type Operation } from "../operations.js";
+
+/**
+ * Two tools run what find_operation finds, split by whether the operation can
+ * change anything: Anthropic's Connectors Directory rejects one tool that both
+ * reads and writes, and a client can then let reads through while still
+ * asking before every write. Same names and rule as the hosted server.
+ */
+export const CALL_READ_TOOL = "call_operation";
+export const CALL_WRITE_TOOL = "call_write_operation";
+
+/** GET, or one of the pure POSTs the manifest names. */
+export function isReadOnly(op: Operation): boolean {
+  return op.method.toLowerCase() === "get" || READ_ONLY_POST.has(op.operationId);
+}
+
+/** The tool that runs this operation. */
+export function callToolFor(op: Operation): string {
+  return isReadOnly(op) ? CALL_READ_TOOL : CALL_WRITE_TOOL;
+}
+
+/**
+ * The hints a client uses to decide what it may run without asking. The
+ * directory requires a title and the applicable hint on every tool; anything
+ * not read-only creates, changes, deletes or sends, so it is destructive.
+ */
+export function annotations(title: string, readOnly: boolean) {
+  return {
+    title,
+    readOnlyHint: readOnly,
+    destructiveHint: !readOnly,
+    openWorldHint: false,
+  };
+}
 
 const MAX_MATCHES: number = 8;
 
@@ -92,6 +126,7 @@ export interface OperationMatch {
   tags: string[];
   description: string;
   inputSchema: Record<string, unknown>;
+  runWith: string;
 }
 
 export function findOperation(query: string): {
@@ -121,6 +156,7 @@ export function findOperation(query: string): {
     tags: op.tags,
     description: op.description,
     inputSchema: op.inputSchema as Record<string, unknown>,
+    runWith: callToolFor(op),
   }));
 
   return {
@@ -128,7 +164,9 @@ export function findOperation(query: string): {
     searched: OPERATIONS.length,
     ...(matches.length
       ? {
-          note: "Run one of these with call_operation, passing its name and the arguments its schema describes.",
+          note:
+            `Run a match with the tool named in its runWith: ${CALL_READ_TOOL} for operations that only read, ` +
+            `${CALL_WRITE_TOOL} for ones that create, change, delete or send.`,
         }
       : {
           note: `Nothing matched "${query}". Try naming the resource — "recurring invoice", "webhook endpoint", "tax category".`,

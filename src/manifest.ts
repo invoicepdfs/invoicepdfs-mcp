@@ -29,6 +29,7 @@ export interface PromotedTool {
 interface Manifest {
   promoted: PromotedTool[];
   transitions: Record<string, string>;
+  readOnlyPost: string[];
 }
 
 /**
@@ -54,6 +55,13 @@ export const PROMOTED: PromotedTool[] = manifest.promoted;
 
 /** Operation ids the manifest names — checked against the spec at build time. */
 export const PROMOTED_IDS: string[] = PROMOTED.map((t) => t.operationId);
+
+/**
+ * POST operations that compute and answer without storing, metering or
+ * consuming anything. Every GET is read-only already; see `$readOnlyComment`
+ * in the JSON, which the hosted server reads too.
+ */
+export const READ_ONLY_POST: ReadonlySet<string> = new Set(manifest.readOnlyPost);
 
 /** Seven lifecycle operations presented as one tool, keyed by the state they reach. */
 export const TRANSITIONS: Record<string, string> = manifest.transitions;

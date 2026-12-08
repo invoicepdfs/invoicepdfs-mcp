@@ -34,14 +34,18 @@ ask before each tool call.
 
 ## What it offers
 
-Thirty tools. Twenty-seven name a common operation outright —
+Thirty-one tools. Twenty-seven name a common operation outright —
 `document_render`, `document_create`, `compliance_check`, `customer_list` and so
 on — `document_transition` covers the seven-state document lifecycle through one
-`to` argument, and two reach everything else:
+`to` argument, and three reach everything else:
 
 - **`find_operation`** — search all 161 operations by what they do and get the
-  full input schema of each match.
-- **`call_operation`** — run one of them.
+  full input schema of each match, including which tool runs it.
+- **`call_operation`** — run one that only reads (list, get, calculate, validate).
+- **`call_write_operation`** — run one that creates, changes, deletes or sends.
+
+Every tool carries a title and is marked read-only or destructive, so your
+client can let reads through and still ask before anything that changes data.
 
 The whole API is reachable; only the common path is listed up front. Every
 client caps the tool list (Cursor around 40, Junie 100, Copilot 128), so a

@@ -27,8 +27,13 @@ import { BY_ID } from "./operations.js";
 import { PROMOTED } from "./manifest.js";
 import {
   CALL_OPERATION_SCHEMA,
+  CALL_READ_TOOL,
+  CALL_WRITE_TOOL,
   FIND_OPERATION_SCHEMA,
+  annotations,
+  callToolFor,
   findOperation,
+  isReadOnly,
 } from "./tools/findOperation.js";
 import {
   DOCUMENT_RENDER_DESCRIPTION,
@@ -54,8 +59,11 @@ function buildTools(): Tool[] {
         `manifest names "${operationId}", which is not in openapi.json — update src/manifest.ts`,
       );
     }
+    const title: string = op.summary || operationId;
     return {
       name,
+      title,
+      annotations: annotations(title, isReadOnly(op)),
       description:
         name === RENDER_TOOL ? DOCUMENT_RENDER_DESCRIPTION : op.description,
       inputSchema: (name === RENDER_TOOL
@@ -67,21 +75,41 @@ function buildTools(): Tool[] {
   tools.push(
     {
       name: TRANSITION_TOOL,
+      title: "Move Document Through Lifecycle",
+      annotations: annotations("Move Document Through Lifecycle", false),
       description: documentTransitionDescription(),
       inputSchema: documentTransitionSchema() as Tool["inputSchema"],
     },
     {
       name: "find_operation",
+      title: "Find API Operation",
+      annotations: annotations("Find API Operation", true),
       description:
         "Search every InvoicePDFs API operation by what it does, and get back " +
         "the full input schema of each match. Use this when no tool above " +
-        "covers what you need — most of the API is reachable this way.",
+        "covers what you need — most of the API is reachable this way. Each " +
+        `match names the tool that runs it: ${CALL_READ_TOOL} for operations ` +
+        `that only read, ${CALL_WRITE_TOOL} for ones that create, change, delete or send.`,
       inputSchema: FIND_OPERATION_SCHEMA as Tool["inputSchema"],
     },
     {
-      name: "call_operation",
+      name: CALL_READ_TOOL,
+      title: "Run Read-Only API Operation",
+      annotations: annotations("Run Read-Only API Operation", true),
       description:
-        "Run any operation returned by find_operation, by name.",
+        "Run an operation that only reads — list, get, calculate, validate, " +
+        "preview — by the name find_operation returned. Operations that " +
+        `create, change, delete or send are refused here; use ${CALL_WRITE_TOOL}.`,
+      inputSchema: CALL_OPERATION_SCHEMA as Tool["inputSchema"],
+    },
+    {
+      name: CALL_WRITE_TOOL,
+      title: "Run API Operation That Changes Data",
+      annotations: annotations("Run API Operation That Changes Data", false),
+      description:
+        "Run an operation that creates, changes, deletes or sends something, " +
+        "by the name find_operation returned. Read-only operations are " +
+        `refused here; use ${CALL_READ_TOOL}.`,
       inputSchema: CALL_OPERATION_SCHEMA as Tool["inputSchema"],
     },
   );
@@ -159,11 +187,20 @@ async function main(): Promise<void> {
       if (name === "find_operation") {
         return textResult(findOperation(String(args.query ?? "")));
       }
-      if (name === "call_operation") {
+      if (name === CALL_READ_TOOL || name === CALL_WRITE_TOOL) {
         const target = BY_ID[String(args.operation)];
         if (!target) {
           return textResult(
             `No operation named "${args.operation}". Use find_operation to look one up.`,
+            true,
+          );
+        }
+        // Each tool runs only its own kind, or the read-only hint on
+        // call_operation would be a lie a client acts on.
+        if (callToolFor(target) !== name) {
+          const kind: string = isReadOnly(target) ? "only reads" : "changes data";
+          return textResult(
+            `"${target.operationId}" ${kind} — run it with ${callToolFor(target)}, not ${name}.`,
             true,
           );
         }

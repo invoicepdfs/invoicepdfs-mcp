@@ -8,6 +8,14 @@
     "prerequisites": "The things a document needs before it can exist. template_id is an input on every render with no other way to discover which values are valid.",
     "recurring": "Schedules that issue documents on their own."
   },
+  "$readOnlyComment": "An operation is read-only when its method is GET, or when it is one of these POSTs: they compute and answer without storing, metering or consuming anything, but take a body. preview_template is deliberately absent: it renders a PDF and counts against the render quota. Both servers derive each tool's readOnlyHint/destructiveHint from this, and call_operation runs only read-only operations while call_write_operation runs the rest. Anthropic's Connectors Directory requires the hints and rejects one tool that can both read and change data.",
+  "readOnlyPost": [
+    "calculate_document",
+    "validate_document",
+    "validate_compliance",
+    "render_document_xml",
+    "preview_sequence"
+  ],
   "promoted": [
     {
       "name": "document_render",
