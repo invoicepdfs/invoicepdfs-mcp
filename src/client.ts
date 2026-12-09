@@ -21,6 +21,9 @@ export class InvoicePdfsClient {
     private readonly apiKey: string,
     // Paths from the spec already carry /api/v1, so the base is the bare host.
     private readonly baseUrl: string = "https://invoicepdfs.com",
+    // Sent as User-Agent so the API's analytics can tell this package from the
+    // Node SDK, which also runs on fetch and would otherwise read as "node".
+    private readonly userAgent: string = "invoicepdfs-mcp",
   ) {}
 
   async call(
@@ -32,6 +35,7 @@ export class InvoicePdfsClient {
     const headers: Record<string, string> = {
       Authorization: `Bearer ${this.apiKey}`,
       Accept: "application/json",
+      "User-Agent": this.userAgent,
     };
     const body: Record<string, unknown> = {};
 

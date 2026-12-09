@@ -161,6 +161,7 @@ async function main(): Promise<void> {
   const client = new InvoicePdfsClient(
     apiKey,
     process.env.INVOICEPDFS_BASE_URL || undefined,
+    `invoicepdfs-mcp/${packageVersion()}`,
   );
   const tools: Tool[] = buildTools();
   const byName = new Map(PROMOTED.map((t) => [t.name, t.operationId]));
