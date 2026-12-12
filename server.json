@@ -1,12 +1,12 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.invoicepdfs/mcp",
-  "description": "Render invoices and credit notes as PDFs, and check them against EN 16931 e-invoicing rules.",
+  "description": "Invoices, quotes, receipts, purchase orders and other commercial documents as PDFs and e-invoices.",
   "repository": {
     "url": "https://github.com/invoicepdfs/invoicepdfs-mcp",
     "source": "github"
   },
-  "version": "0.1.4",
+  "version": "0.1.5",
   "remotes": [
     {
       "type": "streamable-http",
@@ -26,7 +26,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@invoicepdfs/mcp",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "transport": {
         "type": "stdio"
       },

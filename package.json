@@ -1,8 +1,8 @@
 {
   "name": "@invoicepdfs/mcp",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "mcpName": "io.github.invoicepdfs/mcp",
-  "description": "MCP server for the InvoicePDFs API",
+  "description": "MCP server for InvoicePDFs: invoices, quotes, receipts, purchase orders and other commercial documents as PDFs and e-invoices",
   "homepage": "https://invoicepdfs.com/docs/guides/mcp/",
   "repository": {
     "type": "git",
@@ -15,7 +15,13 @@
     "modelcontextprotocol",
     "invoice",
     "pdf",
-    "e-invoicing"
+    "e-invoicing",
+    "quote",
+    "receipt",
+    "purchase-order",
+    "credit-note",
+    "commercial-documents",
+    "mcp-server"
   ],
   "type": "module",
   "bin": {

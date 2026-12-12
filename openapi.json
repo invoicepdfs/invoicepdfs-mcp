@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "InvoicePDFs",
-    "description": "InvoicePDFs turns a JSON document into a polished PDF \u2014 invoices, credit notes, quotes, receipts, proformas, purchase orders and delivery notes. The API validates your data, computes totals correctly (tax, discounts, shipping), and returns a downloadable, professional PDF.\n\nThis package is the official client for the InvoicePDFs API, generated from the OpenAPI specification.\n\nDocumentation: https://invoicepdfs.com",
+    "description": "Invoices, quotes, receipts, purchase orders and other commercial documents as PDFs and e-invoices. Two deterministic steps, with no AI compute in either: your JSON becomes a correct document (totals, tax and discounts in Decimal, never floats), and that document is rendered as a PDF or an EN 16931 e-invoice (Factur-X, Peppol, XRechnung). Same JSON in, same totals and same document out, every time, without spending model tokens.\n\nThis package is the official client for the InvoicePDFs API, generated from the OpenAPI specification.\n\nDocumentation: https://invoicepdfs.com",
     "contact": {
       "name": "InvoicePDFs",
       "url": "https://invoicepdfs.com/"

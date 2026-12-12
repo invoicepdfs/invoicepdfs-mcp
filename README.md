@@ -1,8 +1,9 @@
 # InvoicePDFs MCP server
 
-Gives an AI agent the InvoicePDFs API as tools: render a document, check it for
-e-invoicing compliance, manage customers, and reach the rest of the API on
-demand.
+Gives an AI agent the InvoicePDFs API as tools: create invoices, quotes,
+receipts, purchase orders and other commercial documents as PDFs and
+e-invoices, check them for EN 16931 compliance, manage customers, and reach
+the rest of the API on demand.
 
 It is an ordinary HTTPS client of the public API. No database, no extra service
 to deploy, nothing added to `render.yaml`. It runs on your machine.
