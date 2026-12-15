@@ -18,7 +18,13 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { BY_ID, OPERATIONS, specPath } from "../src/operations.ts";
-import { PROMOTED, PROMOTED_IDS, READ_ONLY_POST, TRANSITIONS } from "../src/manifest.ts";
+import {
+  PROMOTED,
+  PROMOTED_IDS,
+  READ_ONLY_POST,
+  TRANSITION_OPERATIONS,
+  TRANSITION_TOOLS,
+} from "../src/manifest.ts";
 import {
   CALL_READ_TOOL,
   CALL_WRITE_TOOL,
@@ -27,10 +33,14 @@ import {
   isReadOnly,
 } from "../src/tools/findOperation.ts";
 import { documentRenderSchema } from "../src/tools/documentRender.ts";
+import { describe } from "../src/describe.ts";
+import { UNCOVERED_EXAMPLES, buildTools } from "../src/surface.ts";
 import {
-  documentTransitionDescription,
-  documentTransitionSchema,
-} from "../src/tools/documentTransition.ts";
+  firstLine,
+  transitionDescription,
+  transitionSchema,
+  transitionTool,
+} from "../src/tools/transition.ts";
 
 const here: string = dirname(fileURLToPath(import.meta.url));
 
@@ -59,9 +69,9 @@ test("every operation the manifest names still exists", () => {
   // it still contains the old name, so checking against it would pass exactly
   // when a handler has just been renamed — the case this test is for.
   const inSpec: Set<string> = operationIdsInSpec();
-  // Includes the seven the transition tool hides: they are named as strings
-  // too, so they drift exactly the same way and are easier to forget.
-  const named: string[] = [...PROMOTED_IDS, ...Object.values(TRANSITIONS)];
+  // Includes the ten the transition tools hide: they are named as strings too,
+  // so they drift exactly the same way and are easier to forget.
+  const named: string[] = [...PROMOTED_IDS, ...Object.keys(TRANSITION_OPERATIONS)];
   const missing: string[] = named.filter((id) => !inSpec.has(id));
   assert.deepEqual(
     missing,
@@ -95,7 +105,7 @@ test("no tool is offered without a description a model can act on", () => {
 test("promoted tool names are unique and do not collide with the built-ins", () => {
   const names: string[] = [
     ...PROMOTED.map((t) => t.name),
-    "document_transition",
+    ...TRANSITION_TOOLS.map((t) => t.name),
     "find_operation",
     CALL_READ_TOOL,
     CALL_WRITE_TOOL,
@@ -106,9 +116,11 @@ test("promoted tool names are unique and do not collide with the built-ins", () 
 test("the tool list stays under the smallest client cap", () => {
   // Cursor is the tightest at roughly 40. Exceeding it silently truncates the
   // list, which is worse than failing here.
-  // +4: document_transition, find_operation, call_operation, call_write_operation.
-  const total: number = PROMOTED.length + 4;
+  const total: number = buildTools().length;
   assert.ok(total <= 40, `${total} tools offered — over Cursor's ~40 cap`);
+  // Pinned, so a change to the surface is a decision someone sees in review.
+  // 31 until 0.1.6. The hosted server pins the same number.
+  assert.equal(total, 28);
 });
 
 test("document_render keeps the polling switch and the operation's own fields", () => {
@@ -168,70 +180,123 @@ test("find_operation still discriminates", () => {
 });
 
 
-test("the lifecycle is covered once, by the transition tool alone", () => {
+test("each lifecycle operation is reachable one way only", () => {
   // Promoting one of these as well would put two tools on the same operation,
   // which is the confusion the collapse exists to remove.
-  const lifecycle = new Set(Object.values(TRANSITIONS));
-  const alsoPromoted: string[] = PROMOTED_IDS.filter((id) => lifecycle.has(id));
+  const alsoPromoted: string[] = PROMOTED_IDS.filter((id) => TRANSITION_OPERATIONS[id]);
   assert.deepEqual(
     alsoPromoted,
     [],
-    `these are reachable twice — via document_transition and directly: ${alsoPromoted.join(", ")}`,
+    `reachable as a tool and as a transition: ${alsoPromoted.join(", ")}`,
   );
-  assert.equal(lifecycle.size, 7, "a lifecycle operation was dropped");
+  assert.equal(Object.keys(transitionTool("document_transition").states).length, 7);
+  assert.deepEqual(transitionTool("recurring_transition").states, {
+    paused: "pause_recurring_invoice",
+    active: "resume_recurring_invoice",
+    cancelled: "cancel_recurring_invoice",
+  });
 });
 
 test("document_transition explains itself from the handlers' own words", () => {
-  const description: string = documentTransitionDescription();
-  for (const state of Object.keys(TRANSITIONS)) {
+  const description: string = transitionDescription(transitionTool("document_transition"));
+  for (const state of Object.keys(transitionTool("document_transition").states)) {
     assert.ok(
-      description.includes(`\`${state}\``),
+      description.includes(`\`"${state}"\``),
       `the description never mentions the "${state}" target`,
     );
   }
   // The trap this collapse exists to close: a model must not read
   // to: "sent" as a way to email the customer.
   assert.match(description, /document_send/);
-  assert.ok(
-    description.length > 200,
-    "the description lost the per-transition detail it is built from",
-  );
+  assert.match(description, /sends nothing/);
 });
 
-test("document_transition describes nothing in its own words", () => {
-  // The point of the collapse is one tool, not a second place that explains
-  // what finalizing means. Every line about a transition must be the handler's
-  // own first sentence, so editing a docstring in app/ changes this tool and
-  // the two can never disagree.
-  const schema = documentTransitionSchema() as {
-    properties: { document_id: unknown; to: { description: string } };
-  };
-  const described: string = schema.properties.to.description;
-
-  for (const [state, id] of Object.entries(TRANSITIONS)) {
-    const own: string = BY_ID[id].description.split("\n")[0].trim();
-    assert.ok(
-      described.includes(own),
-      `the "${state}" line is not ${id}'s own words — it says something this tool made up`,
+test("a transition tool describes nothing in its own words", () => {
+  // Every line about a transition must be the handler's own first sentence
+  // (with its references renamed), so editing a docstring in app/ changes the
+  // tool and the two can never disagree.
+  for (const tool of TRANSITION_TOOLS) {
+    const described: string = transitionDescription(tool);
+    for (const [state, id] of Object.entries(tool.states)) {
+      assert.ok(
+        described.includes(describe(firstLine(BY_ID[id]))),
+        `the "${state}" line of ${tool.name} is not ${id}'s own words`,
+      );
+    }
+    // The id's schema comes from the API too, rather than being restated here.
+    const schema = transitionSchema(tool) as { properties: Record<string, unknown> };
+    const first: string = Object.values(tool.states)[0];
+    assert.deepEqual(
+      schema.properties[tool.idParam],
+      (BY_ID[first].inputSchema as { properties: Record<string, unknown> }).properties[
+        tool.idParam
+      ],
     );
   }
-
-  // The id's schema comes from the API too, rather than being restated here.
-  assert.deepEqual(
-    schema.properties.document_id,
-    (BY_ID.finalize_document.inputSchema as { properties: Record<string, unknown> })
-      .properties.document_id,
-  );
 });
 
 test("collapsing stops being offered if the operations stop matching", () => {
-  // Seven operations share one schema only while they share one input shape.
-  for (const id of Object.values(TRANSITIONS)) {
-    const op = BY_ID[id];
-    assert.equal(op.hasBody, false, `${id} grew a body`);
-    assert.deepEqual(op.queryParams, [], `${id} grew a query parameter`);
-    assert.deepEqual(op.pathParams, ["document_id"], `${id} changed its path`);
+  // Operations share one schema only while they share one input shape.
+  for (const tool of TRANSITION_TOOLS) {
+    for (const id of Object.values(tool.states)) {
+      const op = BY_ID[id];
+      assert.equal(op.hasBody, false, `${id} grew a body`);
+      assert.deepEqual(op.queryParams, [], `${id} grew a query parameter`);
+      assert.deepEqual(op.pathParams, [tool.idParam], `${id} changed its path`);
+    }
   }
+});
+
+// The escape hatch speaks in operation ids: that is what it finds and runs.
+const HATCH: ReadonlySet<string> = new Set([
+  "find_operation",
+  CALL_READ_TOOL,
+  CALL_WRITE_TOOL,
+]);
+
+test("every name a description mentions is a tool, or says how to reach it", () => {
+  // Descriptions are handler docstrings, written for API users, so they name
+  // operations. Until 0.1.6 twelve such references in eleven tools named
+  // nothing a model could call.
+  const tools = buildTools();
+  const names: Set<string> = new Set(tools.map((t) => t.name));
+  const dangling: string[] = [];
+  for (const tool of tools) {
+    if (HATCH.has(tool.name)) continue;
+    const text: string = tool.description ?? "";
+    for (const match of text.matchAll(/`([a-z][a-z0-9_]*)`/g)) {
+      const ref: string = match[1];
+      const after: string = text.slice((match.index ?? 0) + match[0].length);
+      const routed: boolean = after.startsWith(" (run it with `call_");
+      if (BY_ID[ref] && !names.has(ref) && !routed) dangling.push(`${tool.name} -> ${ref}`);
+    }
+  }
+  assert.deepEqual(dangling, [], `descriptions naming tools that do not exist: ${dangling}`);
+});
+
+test("the escape hatch examples are real operations with no tool of their own", () => {
+  const covered = new Set([...PROMOTED_IDS, ...Object.keys(TRANSITION_OPERATIONS)]);
+  for (const id of UNCOVERED_EXAMPLES) {
+    assert.ok(BY_ID[id], `${id} is not an operation`);
+    assert.ok(!covered.has(id), `${id} has a tool of its own`);
+  }
+});
+
+test("no promoted tool answers only with a PDF", () => {
+  // document_download_render did until 0.1.6, as text a model cannot read.
+  const spec = JSON.parse(readFileSync(specPath(), "utf8"));
+  const promoted = new Set(PROMOTED_IDS);
+  const pdfOnly: string[] = [];
+  for (const methods of Object.values(spec.paths as Record<string, any>)) {
+    for (const op of Object.values(methods as Record<string, any>)) {
+      if (!op?.operationId || !promoted.has(op.operationId)) continue;
+      const content = op.responses?.["200"]?.content ?? {};
+      if ("application/pdf" in content && !("application/json" in content)) {
+        pdfOnly.push(op.operationId);
+      }
+    }
+  }
+  assert.deepEqual(pdfOnly, []);
 });
 
 test("the version advertised over MCP is the package's", () => {

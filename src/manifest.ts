@@ -26,9 +26,26 @@ export interface PromotedTool {
   group: string;
 }
 
+/**
+ * Several lifecycle operations surfaced as one tool, keyed by target state —
+ * `document_transition` and `recurring_transition`. Everything here is the
+ * tool's framing; what each state does is the handler's own first sentence,
+ * read from the spec.
+ */
+export interface TransitionTool {
+  name: string;
+  title: string;
+  /** The one path parameter every operation under the tool takes. */
+  idParam: string;
+  intro: string;
+  note: string;
+  /** Target state -> the operation that reaches it. */
+  states: Record<string, string>;
+}
+
 interface Manifest {
   promoted: PromotedTool[];
-  transitions: Record<string, string>;
+  transitions: Record<string, Omit<TransitionTool, "name">>;
   readOnlyPost: string[];
 }
 
@@ -63,5 +80,18 @@ export const PROMOTED_IDS: string[] = PROMOTED.map((t) => t.operationId);
  */
 export const READ_ONLY_POST: ReadonlySet<string> = new Set(manifest.readOnlyPost);
 
-/** Seven lifecycle operations presented as one tool, keyed by the state they reach. */
-export const TRANSITIONS: Record<string, string> = manifest.transitions;
+/** Every transition tool, in manifest order. */
+export const TRANSITION_TOOLS: TransitionTool[] = Object.entries(
+  manifest.transitions,
+).map(([name, spec]) => ({ name, ...spec }));
+
+/** Operation id -> the transition tool and the state that runs it. */
+export const TRANSITION_OPERATIONS: Record<string, { tool: string; state: string }> =
+  Object.fromEntries(
+    TRANSITION_TOOLS.flatMap((tool) =>
+      Object.entries(tool.states).map(([state, operationId]) => [
+        operationId,
+        { tool: tool.name, state },
+      ]),
+    ),
+  );

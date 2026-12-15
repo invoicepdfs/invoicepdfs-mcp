@@ -6,8 +6,9 @@
  * new service, nothing added to render.yaml. It runs on the user's machine
  * under `npx`.
  *
- * The tool surface is the promoted set from `manifest.ts` plus `find_operation`
- * and `call_operation`, which reach the remaining operations on demand.
+ * The tool surface (`surface.ts`) is the promoted set from `manifest.ts`, the
+ * two transition tools, and `find_operation` with the `call_*` pair, which
+ * reach the remaining operations on demand.
  */
 
 import { readFileSync } from "node:fs";
@@ -24,98 +25,17 @@ import {
 
 import { InvoicePdfsClient, describeError } from "./client.js";
 import { BY_ID } from "./operations.js";
-import { PROMOTED } from "./manifest.js";
+import { PROMOTED, TRANSITION_TOOLS, type TransitionTool } from "./manifest.js";
+import { RENDER_TOOL, buildTools } from "./surface.js";
 import {
-  CALL_OPERATION_SCHEMA,
   CALL_READ_TOOL,
   CALL_WRITE_TOOL,
-  FIND_OPERATION_SCHEMA,
-  annotations,
   callToolFor,
   findOperation,
   isReadOnly,
 } from "./tools/findOperation.js";
-import {
-  DOCUMENT_RENDER_DESCRIPTION,
-  documentRender,
-  documentRenderSchema,
-} from "./tools/documentRender.js";
-import {
-  documentTransition,
-  documentTransitionDescription,
-  documentTransitionSchema,
-} from "./tools/documentTransition.js";
-
-const RENDER_TOOL = "document_render";
-const TRANSITION_TOOL = "document_transition";
-
-function buildTools(): Tool[] {
-  const tools: Tool[] = PROMOTED.map(({ name, operationId }) => {
-    const op = BY_ID[operationId];
-    if (!op) {
-      // The drift test fails first in CI. Kept so a hand-edited manifest fails
-      // loudly at startup rather than serving a tool that 404s on first use.
-      throw new Error(
-        `manifest names "${operationId}", which is not in openapi.json — update src/manifest.ts`,
-      );
-    }
-    const title: string = op.summary || operationId;
-    return {
-      name,
-      title,
-      annotations: annotations(title, isReadOnly(op)),
-      description:
-        name === RENDER_TOOL ? DOCUMENT_RENDER_DESCRIPTION : op.description,
-      inputSchema: (name === RENDER_TOOL
-        ? documentRenderSchema()
-        : op.inputSchema) as Tool["inputSchema"],
-    };
-  });
-
-  tools.push(
-    {
-      name: TRANSITION_TOOL,
-      title: "Move Document Through Lifecycle",
-      annotations: annotations("Move Document Through Lifecycle", false),
-      description: documentTransitionDescription(),
-      inputSchema: documentTransitionSchema() as Tool["inputSchema"],
-    },
-    {
-      name: "find_operation",
-      title: "Find API Operation",
-      annotations: annotations("Find API Operation", true),
-      description:
-        "Search every InvoicePDFs API operation by what it does, and get back " +
-        "the full input schema of each match. Use this when no tool above " +
-        "covers what you need — most of the API is reachable this way. Each " +
-        `match names the tool that runs it: ${CALL_READ_TOOL} for operations ` +
-        `that only read, ${CALL_WRITE_TOOL} for ones that create, change, delete or send.`,
-      inputSchema: FIND_OPERATION_SCHEMA as Tool["inputSchema"],
-    },
-    {
-      name: CALL_READ_TOOL,
-      title: "Run Read-Only API Operation",
-      annotations: annotations("Run Read-Only API Operation", true),
-      description:
-        "Run an operation that only reads — list, get, calculate, validate, " +
-        "preview — by the name find_operation returned. Operations that " +
-        `create, change, delete or send are refused here; use ${CALL_WRITE_TOOL}.`,
-      inputSchema: CALL_OPERATION_SCHEMA as Tool["inputSchema"],
-    },
-    {
-      name: CALL_WRITE_TOOL,
-      title: "Run API Operation That Changes Data",
-      annotations: annotations("Run API Operation That Changes Data", false),
-      description:
-        "Run an operation that creates, changes, deletes or sends something, " +
-        "by the name find_operation returned. Read-only operations are " +
-        `refused here; use ${CALL_READ_TOOL}.`,
-      inputSchema: CALL_OPERATION_SCHEMA as Tool["inputSchema"],
-    },
-  );
-
-  return tools;
-}
+import { documentRender } from "./tools/documentRender.js";
+import { runTransition } from "./tools/transition.js";
 
 function textResult(value: unknown, isError = false) {
   return {
@@ -165,6 +85,7 @@ async function main(): Promise<void> {
   );
   const tools: Tool[] = buildTools();
   const byName = new Map(PROMOTED.map((t) => [t.name, t.operationId]));
+  const transitions = new Map(TRANSITION_TOOLS.map((t) => [t.name, t]));
 
   const server = new Server(
     { name: "invoicepdfs", version: packageVersion() },
@@ -182,8 +103,9 @@ async function main(): Promise<void> {
       if (name === RENDER_TOOL) {
         return textResult(await documentRender(client, args));
       }
-      if (name === TRANSITION_TOOL) {
-        return textResult(await documentTransition(client, args));
+      const transition: TransitionTool | undefined = transitions.get(name);
+      if (transition) {
+        return textResult(await runTransition(client, transition, args));
       }
       if (name === "find_operation") {
         return textResult(findOperation(String(args.query ?? "")));

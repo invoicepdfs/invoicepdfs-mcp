@@ -33,11 +33,6 @@
       "group": "rendering"
     },
     {
-      "name": "document_download_render",
-      "operationId": "download_render",
-      "group": "rendering"
-    },
-    {
       "name": "document_calculate",
       "operationId": "calculate_document",
       "group": "checking"
@@ -133,34 +128,38 @@
       "group": "recurring"
     },
     {
-      "name": "recurring_pause",
-      "operationId": "pause_recurring_invoice",
-      "group": "recurring"
-    },
-    {
-      "name": "recurring_resume",
-      "operationId": "resume_recurring_invoice",
-      "group": "recurring"
-    },
-    {
-      "name": "recurring_cancel",
-      "operationId": "cancel_recurring_invoice",
-      "group": "recurring"
-    },
-    {
       "name": "recurring_generated",
       "operationId": "list_generated_invoices",
       "group": "recurring"
     }
   ],
   "transitions": {
-    "finalized": "finalize_document",
-    "sent": "mark_sent",
-    "paid": "mark_paid",
-    "unpaid": "mark_unpaid",
-    "void": "void_document",
-    "archived": "archive_document",
-    "restored": "restore_document"
+    "document_transition": {
+      "title": "Move Document Through Lifecycle",
+      "idParam": "document_id",
+      "intro": "Move a document through its lifecycle. One tool for all seven transitions; pick the state you want to reach.",
+      "note": "Each transition is only valid from certain states and is refused with 409 otherwise. `to: \"sent\"` only records that delivery happened \u2014 it sends nothing. Use `document_send` to actually email the customer.",
+      "states": {
+        "finalized": "finalize_document",
+        "sent": "mark_sent",
+        "paid": "mark_paid",
+        "unpaid": "mark_unpaid",
+        "void": "void_document",
+        "archived": "archive_document",
+        "restored": "restore_document"
+      }
+    },
+    "recurring_transition": {
+      "title": "Pause, Resume or Cancel Recurring Schedule",
+      "idParam": "recurring_id",
+      "intro": "Pause, resume or cancel a recurring schedule. One tool for all three; pick the state you want to reach.",
+      "note": "`cancelled` is permanent: a cancelled schedule cannot be resumed or edited. Invoices it already issued are not touched.",
+      "states": {
+        "paused": "pause_recurring_invoice",
+        "active": "resume_recurring_invoice",
+        "cancelled": "cancel_recurring_invoice"
+      }
+    }
   },
-  "transitions_comment": "Seven lifecycle operations presented as one tool, keyed by the state they reach. Here rather than in the tool because it is the same kind of decision as `promoted`: which operations are surfaced and what they are called. The state names are the only invention \u2014 everything a tool says about them is read from the spec."
+  "transitions_comment": "Lifecycle operations presented as one tool per resource, keyed by the state they reach: seven document transitions in document_transition, and pause/resume/cancel in recurring_transition. Here rather than in either server because it is the same kind of decision as `promoted`: which operations are surfaced and what they are called. The state names, each tool's title, its one-line intro and its note are the only invention; every line about what a transition does is the handler's own first sentence, read from the spec. Every operation under one tool must take exactly the same input \u2014 one path parameter, `idParam`, and nothing else \u2014 or one schema could not stand for all of them."
 }
