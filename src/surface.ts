@@ -11,7 +11,7 @@
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 
 import { describe } from "./describe.js";
-import { PROMOTED, TRANSITION_OPERATIONS, TRANSITION_TOOLS } from "./manifest.js";
+import { ADDITIVE, PROMOTED, TRANSITION_OPERATIONS, TRANSITION_TOOLS } from "./manifest.js";
 import { BY_ID, OPERATIONS } from "./operations.js";
 import {
   CALL_OPERATION_SCHEMA,
@@ -81,7 +81,7 @@ export function buildTools(): Tool[] {
     return {
       name,
       title,
-      annotations: annotations(title, isReadOnly(op)),
+      annotations: annotations(title, isReadOnly(op), ADDITIVE.has(operationId)),
       description: describe(
         name === RENDER_TOOL ? DOCUMENT_RENDER_DESCRIPTION : op.description,
       ),

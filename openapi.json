@@ -494,7 +494,8 @@
             "schema": {
               "type": "string",
               "title": "Api Key Id"
-            }
+            },
+            "description": "The API key's `id` \u2014 not the secret key itself \u2014 as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -541,7 +542,8 @@
             "schema": {
               "type": "string",
               "title": "Api Key Id"
-            }
+            },
+            "description": "The API key's `id` \u2014 not the secret key itself \u2014 as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -588,7 +590,8 @@
             "schema": {
               "type": "string",
               "title": "Api Key Id"
-            }
+            },
+            "description": "The API key's `id` \u2014 not the secret key itself \u2014 as returned when it was created or listed."
           }
         ],
         "requestBody": {
@@ -647,7 +650,8 @@
             "schema": {
               "type": "string",
               "title": "Api Key Id"
-            }
+            },
+            "description": "The API key's `id` \u2014 not the secret key itself \u2014 as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -681,7 +685,7 @@
           "business-profiles"
         ],
         "summary": "List Business Profiles",
-        "description": "The identities you issue documents *as*, newest first.\n\nOne per entity you bill from \u2014 a business with two trading names or two tax\nregistrations needs two. For how documents *look* rather than who issues\nthem, see the branding profiles.",
+        "description": "List the identities you issue documents as \u2014 the seller side \u2014 newest first.\n\nUse it to find the `business_profile_id` that creating a document or a\nrecurring schedule needs; create one with `create_business_profile` if the\nlist is empty. One profile per entity you bill from: two trading names or two\ntax registrations need two. How documents look is a branding profile, not\nthis.\n\nReturns `data`, a page of full profiles (legal name, tax id, address, bank\naccount, electronic address), and `pagination`; while `pagination.has_more`\nis true, pass `pagination.next_cursor` as `cursor` for the next page.",
         "operationId": "list_business_profiles",
         "security": [
           {
@@ -699,7 +703,8 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           },
           {
             "name": "cursor",
@@ -715,7 +720,8 @@
                 }
               ],
               "title": "Cursor"
-            }
+            },
+            "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
           }
         ],
         "responses": {
@@ -747,7 +753,7 @@
           "business-profiles"
         ],
         "summary": "Create Business Profile",
-        "description": "Create an identity to issue documents as: the seller side.\n\n`legal_name`, `tax_id`, address and bank details are what appears as the\nissuer, and what an e-invoicing ruleset checks. Distinct from a branding\nprofile, which sets colours and a logo and says nothing about who you are.",
+        "description": "Create an identity to issue documents as \u2014 the seller \u2014 and return it with its `id`.\n\nDo this once, before the first stored document: creating a document or a\nrecurring schedule needs a `business_profile_id`. Check\n`list_business_profiles` first; every call creates a new profile. Stateless\nrendering does not need one \u2014 it takes the seller inline.\n\nOnly `legal_name` is required. `legal_name`, `tax_id`, address and bank\ndetails are what prints as the issuer and what an e-invoicing ruleset checks.\nEvery field can be changed later with `update_business_profile`. Send an\n`Idempotency-Key` to make a retry safe.\n\nReturns `data`, the stored profile, whose `id` (starts `biz_`) is the\n`business_profile_id` to pass on.",
         "operationId": "create_business_profile",
         "security": [
           {
@@ -769,7 +775,8 @@
                 }
               ],
               "title": "Idempotency-Key"
-            }
+            },
+            "description": "Any unique string you choose, such as a UUID. Retrying with the same key and the same body within 24 hours returns the first response instead of doing the work again; the same key with a different body is refused with 409. Omit it to send without that protection."
           }
         ],
         "requestBody": {
@@ -828,7 +835,8 @@
             "schema": {
               "type": "string",
               "title": "Business Profile Id"
-            }
+            },
+            "description": "The business profile's `id` (starts `biz_`), as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -875,7 +883,8 @@
             "schema": {
               "type": "string",
               "title": "Business Profile Id"
-            }
+            },
+            "description": "The business profile's `id` (starts `biz_`), as returned when it was created or listed."
           },
           {
             "name": "Idempotency-Key",
@@ -891,7 +900,8 @@
                 }
               ],
               "title": "Idempotency-Key"
-            }
+            },
+            "description": "Any unique string you choose, such as a UUID. Retrying with the same key and the same body within 24 hours returns the first response instead of doing the work again; the same key with a different body is refused with 409. Omit it to send without that protection."
           }
         ],
         "requestBody": {
@@ -948,7 +958,8 @@
             "schema": {
               "type": "string",
               "title": "Business Profile Id"
-            }
+            },
+            "description": "The business profile's `id` (starts `biz_`), as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -1081,7 +1092,8 @@
             "schema": {
               "type": "string",
               "title": "Profile Id"
-            }
+            },
+            "description": "The branding profile's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -1128,7 +1140,8 @@
             "schema": {
               "type": "string",
               "title": "Profile Id"
-            }
+            },
+            "description": "The branding profile's `id`, as returned when it was created or listed."
           }
         ],
         "requestBody": {
@@ -1185,7 +1198,8 @@
             "schema": {
               "type": "string",
               "title": "Profile Id"
-            }
+            },
+            "description": "The branding profile's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -1234,7 +1248,8 @@
             "schema": {
               "type": "string",
               "title": "Profile Id"
-            }
+            },
+            "description": "The branding profile's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -1283,7 +1298,8 @@
             "schema": {
               "type": "string",
               "title": "Profile Id"
-            }
+            },
+            "description": "The branding profile's `id`, as returned when it was created or listed."
           }
         ],
         "requestBody": {
@@ -1340,7 +1356,8 @@
             "schema": {
               "type": "string",
               "title": "Profile Id"
-            }
+            },
+            "description": "The branding profile's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -1374,7 +1391,7 @@
           "customers"
         ],
         "summary": "List Customers",
-        "description": "The people and companies you bill, newest first.\n\nCursor-paginated. A customer is optional \u2014 the stateless render endpoints take\na buyer inline \u2014 but storing one lets a document reference it by id.",
+        "description": "List the people and companies you bill, newest first.\n\nUse it to find a customer's `id` before creating a document or schedule for\nthem, or to check whether a customer already exists before creating one. For\na single customer whose id you know, `get_customer` is cheaper.\n\nReturns `data`, a page of full customer records \u2014 the same shape\n`get_customer` returns \u2014 and `pagination`; while `pagination.has_more` is\ntrue, pass `pagination.next_cursor` as `cursor` for the next page.",
         "operationId": "list_customers",
         "security": [
           {
@@ -1392,7 +1409,8 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           },
           {
             "name": "cursor",
@@ -1408,7 +1426,8 @@
                 }
               ],
               "title": "Cursor"
-            }
+            },
+            "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
           }
         ],
         "responses": {
@@ -1440,7 +1459,7 @@
           "customers"
         ],
         "summary": "Create Customer",
-        "description": "Store a customer you can bill repeatedly.\n\n`tax_id` and `electronic_address` are what e-invoicing needs: a buyer VAT\nnumber and the Peppol identifier a receiver is addressed by. Neither is\nrequired for a plain PDF.",
+        "description": "Store a new customer you can bill repeatedly, and return it with its `id`.\n\nUse it before creating a stored document or a recurring schedule, which take\na `customer_id`. Stateless rendering does not need one \u2014 it takes the buyer\ninline. Every call creates a new customer; nothing is matched on name or\nemail, so check `list_customers` first, and send an `Idempotency-Key` to make\na retry safe. To change a customer use `update_customer`.\n\nOnly `name` is required. `tax_id` and `electronic_address` are what\ne-invoicing needs \u2014 a buyer VAT number and the Peppol identifier a receiver\nis addressed by \u2014 and neither is needed for a plain PDF.\n\nReturns `data`, the stored customer, whose `id` (starts `cus_`) is the\n`customer_id` to pass on.",
         "operationId": "create_customer",
         "security": [
           {
@@ -1462,7 +1481,8 @@
                 }
               ],
               "title": "Idempotency-Key"
-            }
+            },
+            "description": "Any unique string you choose, such as a UUID. Retrying with the same key and the same body within 24 hours returns the first response instead of doing the work again; the same key with a different body is refused with 409. Omit it to send without that protection."
           }
         ],
         "requestBody": {
@@ -1506,7 +1526,7 @@
           "customers"
         ],
         "summary": "Get Customer",
-        "description": "One stored customer.",
+        "description": "Fetch one stored customer by its id.\n\nUse it to read a customer's current details \u2014 for example the email to send\na document to. To find an id, use `list_customers`; to change a customer, use\n`update_customer`.\n\nReturns `data`, the customer as stored: `name`, `contact_name`, `email`,\n`phone`, `tax_id`, `billing_address`, `shipping_address`,\n`electronic_address` and `metadata`, with its `id`, `created_at` and\n`updated_at`. An id that does not exist, or belongs to another account, is a\n404 `not_found`.",
         "operationId": "get_customer",
         "security": [
           {
@@ -1521,7 +1541,8 @@
             "schema": {
               "type": "string",
               "title": "Customer Id"
-            }
+            },
+            "description": "The customer's `id` (starts `cus_`), as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -1553,7 +1574,7 @@
           "customers"
         ],
         "summary": "Update Customer",
-        "description": "Change a stored customer.\n\nOnly the fields you send are changed \u2014 omit one to leave it alone, send\n`null` to clear it. Documents already issued keep the details they were\nissued with; this does not rewrite them.",
+        "description": "Change the details of a stored customer.\n\nUse it to correct or complete a customer \u2014 an address, a VAT number, a\nPeppol address \u2014 rather than creating a second one. Only the fields you send\nchange: omit one to leave it alone, send `null` to clear it. An address or\nother object you send replaces the stored one whole. Documents already\ncreated keep the details they were issued with; this does not rewrite them.\n\nReturns `data`, the customer as it now stands. An unknown id is a 404\n`not_found`. Send an `Idempotency-Key` to make a retry safe.",
         "operationId": "update_customer",
         "security": [
           {
@@ -1568,7 +1589,8 @@
             "schema": {
               "type": "string",
               "title": "Customer Id"
-            }
+            },
+            "description": "The customer's `id` (starts `cus_`), as returned when it was created or listed."
           },
           {
             "name": "Idempotency-Key",
@@ -1584,7 +1606,8 @@
                 }
               ],
               "title": "Idempotency-Key"
-            }
+            },
+            "description": "Any unique string you choose, such as a UUID. Retrying with the same key and the same body within 24 hours returns the first response instead of doing the work again; the same key with a different body is refused with 409. Omit it to send without that protection."
           }
         ],
         "requestBody": {
@@ -1641,7 +1664,8 @@
             "schema": {
               "type": "string",
               "title": "Customer Id"
-            }
+            },
+            "description": "The customer's `id` (starts `cus_`), as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -1685,7 +1709,7 @@
           "documents"
         ],
         "summary": "List Documents",
-        "description": "Every document on the account, newest first.\n\nCursor-paginated: pass the `next_cursor` from a response to fetch the page\nafter it. Filter by `document_type` or `status` to narrow the list.",
+        "description": "List the stored documents on this account, newest first.\n\nUse it to find a document's `id`, or to answer questions like \"which invoices\nare unpaid\" by filtering on `status` (`draft`, `finalized`, `sent`, `paid`,\n`void`, `archived`) and `document_type`. Every status is included unless\nyou filter. For one document whose id you know, use `get_document`.\n\nReturns `data`, a page of full document records \u2014 the same shape\n`get_document` returns, totals included \u2014 and `pagination`; while\n`pagination.has_more` is true, pass `pagination.next_cursor` as `cursor` for\nthe next page.",
         "operationId": "list_documents",
         "security": [
           {
@@ -1703,7 +1727,8 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           },
           {
             "name": "cursor",
@@ -1719,7 +1744,8 @@
                 }
               ],
               "title": "Cursor"
-            }
+            },
+            "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
           },
           {
             "name": "document_type",
@@ -1735,7 +1761,8 @@
                 }
               ],
               "title": "Document Type"
-            }
+            },
+            "description": "Only documents of this type: `invoice`, `credit_note`, `debit_note`, `quote`, `receipt`, `proforma`, `purchase_order` or `delivery_note`."
           },
           {
             "name": "status",
@@ -1751,7 +1778,8 @@
                 }
               ],
               "title": "Status"
-            }
+            },
+            "description": "Only documents in this state: `draft`, `finalized`, `sent`, `paid`, `void` or `archived`."
           }
         ],
         "responses": {
@@ -1783,7 +1811,7 @@
           "documents"
         ],
         "summary": "Create Document",
-        "description": "Create a document in `draft`.\n\nTotals are computed and stored at creation, so the figures you read back are\nthe ones that were issued rather than a recalculation. Nothing is rendered \u2014\nuse `create_document_render` once the document is final.",
+        "description": "Create a stored document \u2014 an invoice, quote, credit note or other type \u2014 as a `draft`.\n\nUse it when the document should live here: be numbered, finalized, sent,\nmarked paid and listed later. It needs a `business_profile_id` (the seller)\nand a `customer_id` (the buyer), so create those first. To get a PDF for a\ndocument you keep yourself, `render_document` needs neither. To copy an\nexisting document, use `duplicate_document`.\n\nRequired: `number`, `issue_date`, `currency`, `business_profile_id`,\n`customer_id` and `line_items`. Send prices and quantities only \u2014 the totals\nare computed here and stored, so the figures read back later are the ones\nissued. A `number` already used is a 409; an unknown profile or customer is a\n404. Nothing is rendered: once it is final, finalize it with\n`finalize_document` and render with `create_document_render`. Send an\n`Idempotency-Key` to make a retry safe.\n\nReturns `data`, the stored document with its `id` and computed `totals`.",
         "operationId": "create_document",
         "security": [
           {
@@ -1805,7 +1833,8 @@
                 }
               ],
               "title": "Idempotency-Key"
-            }
+            },
+            "description": "Any unique string you choose, such as a UUID. Retrying with the same key and the same body within 24 hours returns the first response instead of doing the work again; the same key with a different body is refused with 409. Omit it to send without that protection."
           }
         ],
         "requestBody": {
@@ -1849,7 +1878,7 @@
           "documents"
         ],
         "summary": "Get Document",
-        "description": "One document, with the totals stored when it was created.",
+        "description": "Fetch one stored document by its id \u2014 its data, state and totals, not a PDF.\n\nUse it to read a document's status or figures, or to check it before\nupdating, finalizing or sending. To find an id, use `list_documents`; for\nthe PDF, use `create_document_render`.\n\nReturns `data`: the document's `document_type`, `number`, `status`, dates,\n`currency`, the `business_profile_id` and `customer_id` it uses, the full\n`data` it was created with (parties, line items, notes) and `totals`. The\ntotals are the figures as stored \u2014 what was issued \u2014 and `totals_drift` is\nset only if today's calculation rules would give a different total. An id\nthat does not exist, or belongs to another account, is a 404 `not_found`.",
         "operationId": "get_document",
         "security": [
           {
@@ -1864,7 +1893,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -1896,7 +1926,7 @@
           "documents"
         ],
         "summary": "Update Document",
-        "description": "Change a document that is still a `draft`.\n\nA finalized document is a record of what was issued and cannot be edited;\n`409` if it has moved past `draft`. Only the fields you send are changed \u2014\nomit one to leave it alone, and send `null` to clear it.",
+        "description": "Change a stored document while it is still a `draft`.\n\nUse it to fix a draft before finalizing it. A document that has moved past\n`draft` is a record of what was issued and is refused with 409: to correct\nan issued invoice, issue a credit note instead. Only the fields you send\nchange \u2014 omit one to leave it alone, send `null` to clear it \u2014 and a list\nyou send, such as `line_items`, replaces the stored list whole. Totals are\nrecomputed from the result.\n\nReturns `data`, the document as it now stands, with its new `totals`. An\nunknown id is a 404.",
         "operationId": "update_document",
         "security": [
           {
@@ -1911,7 +1941,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           }
         ],
         "requestBody": {
@@ -1968,7 +1999,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -2012,7 +2044,7 @@
           "documents"
         ],
         "summary": "Duplicate Document",
-        "description": "Copy a document into a new `draft`.\n\nThe copy gets the next available number rather than the original's, so it can\nbe finalized without colliding with the document it came from.",
+        "description": "Copy a stored document into a new `draft`, and return the copy.\n\nUse it to bill the same thing again, or to start from an existing document\nrather than typing it out. The original is not changed. The copy has its own\n`id`, the same type, parties, line items and currency, recalculated totals,\nand the next free number derived from the original's (`INV-001-COPY`, then\n`INV-001-COPY-2`), so it never collides with the document it came from. Edit\nit with `update_document` before finalizing. Any status can be copied.\n\nReturns `data`, the new draft document. An unknown id is a 404.",
         "operationId": "duplicate_document",
         "security": [
           {
@@ -2027,7 +2059,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -2076,7 +2109,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -2125,7 +2159,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -2174,7 +2209,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -2223,7 +2259,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -2272,7 +2309,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -2321,7 +2359,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -2370,7 +2409,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -2404,7 +2444,7 @@
           "documents"
         ],
         "summary": "Create Document Render",
-        "description": "Render a stored document to a PDF.\n\nUse this when the document lives here. To render one you hold yourself,\nwithout storing it, use `render_document`.\n\nThe response carries a signed `download_url` that needs no API key, valid\nuntil `expires_at`.",
+        "description": "Render a stored document to a PDF, and return a link to download it.\n\nUse it for a document that lives here (created with `create_document`); to\nrender one you hold yourself, without storing it, use `render_document`. A\nrender is also what `send_document` attaches. Each call produces a new PDF\nand counts one render against the monthly quota; at the limit it is refused\nwith 429 `quota_exceeded`. `format: facturx_pdf` makes a Factur-X / ZUGFeRD\ninvoice, which must pass the e-invoicing rules first.\n\nReturns `data`, the render: its `id`, `status`, `download_url` \u2014 signed, so\nit needs no API key \u2014 and `expires_at`, after which the link stops working\n(`expires_in`, default one hour). An unknown document id is a 404.",
         "operationId": "create_document_render",
         "security": [
           {
@@ -2419,7 +2459,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           },
           {
             "name": "Idempotency-Key",
@@ -2435,7 +2476,8 @@
                 }
               ],
               "title": "Idempotency-Key"
-            }
+            },
+            "description": "Any unique string you choose, such as a UUID. Retrying with the same key and the same body within 24 hours returns the first response instead of doing the work again; the same key with a different body is refused with 409. Omit it to send without that protection."
           }
         ],
         "requestBody": {
@@ -2479,7 +2521,7 @@
           "documents"
         ],
         "summary": "Send Document",
-        "description": "Queue the document to be emailed, with its PDF attached.\n\nThe document must be finalized; sending a draft is a 409. `attach_pdf`\ndefaults to true, and on that path a render must already exist \u2014 the email\nattaches an existing render rather than making one \u2014 so the natural\nsequence is create, finalize, render, send, and sending straight after\nfinalizing is refused with `No render exists for this document`. Send with\n`attach_pdf: false` and no render is needed, because none is attached.\n\nReturns 202 with the delivery in `queued`. The mail is sent in the\nbackground and retried on transient failure; poll `GET /deliveries/{id}`\nfor the outcome.",
+        "description": "Email a finalized document to its recipients, with its PDF attached.\n\nUse it once a document is finalized and rendered: the sequence is create,\nfinalize (`finalize_document`), render (`create_document_render`), send.\nA `draft` is refused with 409. With `attach_pdf` true (the default) the most\nrecent render is attached, and with no render yet the call is refused with\n409 `No render exists for this document`; send `attach_pdf: false` to email\nwithout one. Recipients are the `to` addresses you pass, not looked up from\nthe customer. This emails a real person and cannot be recalled.\n\nReturns 202 with `data`, the delivery in `queued`: the mail goes out in the\nbackground and is retried on a transient failure. Check the outcome later\nwith `get_delivery`.",
         "operationId": "send_document",
         "security": [
           {
@@ -2494,7 +2536,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           }
         ],
         "requestBody": {
@@ -2553,7 +2596,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           },
           {
             "name": "limit",
@@ -2565,7 +2609,8 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           },
           {
             "name": "cursor",
@@ -2581,7 +2626,8 @@
                 }
               ],
               "title": "Cursor"
-            }
+            },
+            "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
           }
         ],
         "responses": {
@@ -2615,7 +2661,7 @@
           "documents"
         ],
         "summary": "Validate Document",
-        "description": "Check that a document body is well-formed, without pricing it.\n\nThe cheapest of the three stateless operations: no totals are computed and no\nPDF is produced. Use `calculate_document` for the money and `render_document`\nfor the document.",
+        "description": "Check that a document body is well-formed, without pricing, storing or rendering it.\n\nUse it to test a payload before `render_document` \u2014 it is the cheapest of\nthe three stateless operations and costs no render. It checks structure and\narithmetic inputs: required fields, decimal strings, non-negative\nquantities. It does not check e-invoicing rules; use `validate_compliance`\nfor those. For the totals, use `calculate_document`.\n\nReturns `data: {\"valid\": true}` when the body is well-formed. When it is\nnot, the answer is a 422 error naming the field and what is wrong with it.",
         "operationId": "validate_document",
         "requestBody": {
           "content": {
@@ -2663,7 +2709,7 @@
           "documents"
         ],
         "summary": "Calculate Document",
-        "description": "Compute the totals for a document without storing or rendering it.\n\nReturns the same breakdown \u2014 subtotal, discounts, tax, shipping, total \u2014 that\na render would print, so a checkout page can show a figure before committing\nto one.",
+        "description": "Compute a document's totals without storing or rendering it.\n\nUse it to show or check a figure before committing to a document \u2014 a\ncheckout total, or a sanity check of tax and discounts. It costs no render\nand stores nothing. Takes the same body as `render_document`, minus the\ntemplate and output options.\n\nReturns `data.calculation`: `subtotal`, `discount_total`,\n`document_discount_total`, `tax_total`, `shipping_total` and `total`, each\nwith its currency \u2014 the same figures a render prints. Invalid input is a 422\nnaming the field.",
         "operationId": "calculate_document",
         "requestBody": {
           "content": {
@@ -2711,7 +2757,7 @@
           "documents"
         ],
         "summary": "Render Document",
-        "description": "Render a document supplied inline, storing nothing but the PDF.\n\nThe stateless path: pass the whole document in the body and get a PDF back,\nwith no customer, business profile or stored document required. To render a\ndocument that already lives here, use `create_document_render`.\n\nReturns JSON with a signed `download_url` by default. Ask for the bytes\ndirectly with `output.delivery: \"binary\"` or `Accept: application/pdf`.",
+        "description": "Render a document supplied inline to a PDF, storing nothing but the PDF.\n\nUse it when you hold the document yourself: pass the whole document \u2014 seller,\nbuyer, line items \u2014 in `data` and the design in `template`, with no\ncustomer, business profile or stored document needed. To render a document\nstored here, use `create_document_render`. Each call counts one render\nagainst the monthly quota; at the limit it is refused with 429\n`quota_exceeded`. Check a body first with `validate_document` or\n`calculate_document`, which cost nothing.\n\nReturns JSON with the render's `id`, `status`, `download_url` \u2014 signed, so\nit needs no API key \u2014 and `expires_at`. Ask for the PDF bytes instead with\n`output.delivery: \"binary\"` or `Accept: application/pdf`. Invalid input is a\n422 naming the field.",
         "operationId": "render_document",
         "security": [
           {
@@ -2733,7 +2779,8 @@
                 }
               ],
               "title": "Idempotency-Key"
-            }
+            },
+            "description": "Any unique string you choose, such as a UUID. Retrying with the same key and the same body within 24 hours returns the first response instead of doing the work again; the same key with a different body is refused with 409. Omit it to send without that protection."
           }
         ],
         "requestBody": {
@@ -2793,7 +2840,7 @@
           "compliance"
         ],
         "summary": "Validate Compliance",
-        "description": "Check a document against an e-invoicing ruleset without rendering it.\n\nCosts no renders: nothing is stored and no PDF is produced, so a caller can\ncheck every invoice they are about to send rather than discovering the\nproblem from a rejection weeks later.\n\nTwo tiers run, and both are reported. The mandatory-field check names a\nfield of the request you can go and change. Schematron then serializes the\ndocument and runs the **published rules at a pinned version** over the\nresult \u2014 the same artefacts an access point runs \u2014 so a finding here quotes\nthe rule id a rejection notice would quote.\n\nRead `valid` together with `fully_checked`: `valid` says nothing fatal was\nfound, and `rulesets` says what actually ran to find it.",
+        "description": "Check a document against an e-invoicing ruleset, without rendering or storing it.\n\nUse it before sending an e-invoice \u2014 Peppol, XRechnung, Factur-X \u2014 and\nbefore `render_document` with `format: facturx_pdf`, which refuses a\ndocument that fails. It costs no render and stores nothing, so check every\ndocument. Takes the same body as `render_document_xml`, which produces the\nXML once this passes. For structure only, `validate_document` is cheaper.\n\nTwo tiers run. The mandatory-field check names a field of the request to\nchange; Schematron then serializes the document and runs the published\nrules at the version in `ruleset_version` \u2014 the artefacts an access point\nruns \u2014 so a finding quotes the rule id a rejection notice would quote.\n\nReturns `data`: `valid` (nothing fatal found), `fully_checked` (every\nruleset ran), `rulesets` (what ran), `in_scope`, and `violations`, each with\n`rule`, `path`, `message`, `severity` and `ruleset`; warnings do not make a\ndocument invalid. An unknown `profile` is a 422 listing the valid ones, as is\na body whose arithmetic is invalid.",
         "operationId": "validate_compliance",
         "requestBody": {
           "content": {
@@ -2841,7 +2888,7 @@
           "compliance"
         ],
         "summary": "Render Document Xml",
-        "description": "The e-invoicing XML for a document, without storing anything.\n\nTakes the same body as `/validate-compliance`, and the pairing is the point:\ncheck first, then take the XML once it passes. Nothing here validates\nagainst the ruleset \u2014 a document missing mandatory fields serialises to XML\nmissing those elements, which is a more useful artefact to look at than a\nrefusal, and `/validate-compliance` is where the refusal belongs.\n\nThe syntax is not a parameter. It follows from the profile, because a\nprofile already is a syntax plus a ruleset, and asking a caller for both is\nasking them to know that Peppol means UBL.",
+        "description": "Produce the e-invoicing XML for a document supplied inline, storing nothing.\n\nUse it to get the file to send through a Peppol access point or to a\nGerman public buyer. Takes the same body as `validate_compliance`, and the\npairing is the point: check there first, then take the XML once it passes.\nNothing here checks the ruleset \u2014 a document missing mandatory fields\nserializes to XML missing those elements, so this does not tell you the\nfile will be accepted. For a document stored here, use\n`download_document_xml`.\n\nThe syntax follows from `profile` \u2014 UBL for Peppol BIS and `xrechnung_ubl`,\nCII for Factur-X and `xrechnung_cii` \u2014 so it is not a separate input.\n\nReturns the XML itself (`application/xml`), named after the document\nnumber and profile. A 422 explains a refusal: an unknown `profile`, a\n`document_type` with no e-invoice form (invoices and credit notes have\none), a document that states no `tax_scheme`, or invalid arithmetic.",
         "operationId": "render_document_xml",
         "requestBody": {
           "content": {
@@ -2904,7 +2951,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           },
           {
             "name": "profile",
@@ -2967,7 +3015,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -3014,7 +3063,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           }
         ],
         "requestBody": {
@@ -3073,7 +3123,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           },
           {
             "name": "attachment_id",
@@ -3082,7 +3133,8 @@
             "schema": {
               "type": "string",
               "title": "Attachment Id"
-            }
+            },
+            "description": "The attachment's `id`, from the document's attachment list."
           }
         ],
         "responses": {
@@ -3116,7 +3168,7 @@
           "templates"
         ],
         "summary": "List Templates",
-        "description": "The built-in templates every account can render with.\n\nYour own designs are listed separately by `list_custom_templates`.",
+        "description": "List the built-in designs every account can render with.\n\nUse it to find a valid template id before rendering \u2014 the `template_id`\nof `create_document_render` or `template.id` of `render_document`. Your own\ndesigns are listed separately by `list_custom_templates`.\n\nReturns `data`, every built-in template with its `template_id` (such as\n`tpl_modern`) and `name`. There is no paging; the list is short.",
         "operationId": "list_templates",
         "responses": {
           "200": {
@@ -3159,7 +3211,8 @@
             "schema": {
               "type": "string",
               "title": "Template Id"
-            }
+            },
+            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
           }
         ],
         "responses": {
@@ -3257,7 +3310,8 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           },
           {
             "name": "cursor",
@@ -3273,7 +3327,8 @@
                 }
               ],
               "title": "Cursor"
-            }
+            },
+            "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
           }
         ],
         "responses": {
@@ -3322,7 +3377,8 @@
             "schema": {
               "type": "string",
               "title": "Template Id"
-            }
+            },
+            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
           }
         ],
         "responses": {
@@ -3369,7 +3425,8 @@
             "schema": {
               "type": "string",
               "title": "Template Id"
-            }
+            },
+            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
           }
         ],
         "requestBody": {
@@ -3426,7 +3483,8 @@
             "schema": {
               "type": "string",
               "title": "Template Id"
-            }
+            },
+            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
           }
         ],
         "responses": {
@@ -3468,7 +3526,8 @@
             "schema": {
               "type": "string",
               "title": "Template Id"
-            }
+            },
+            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
           }
         ],
         "responses": {
@@ -3517,7 +3576,8 @@
             "schema": {
               "type": "string",
               "title": "Template Id"
-            }
+            },
+            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
           }
         ],
         "responses": {
@@ -3566,7 +3626,8 @@
             "schema": {
               "type": "string",
               "title": "Template Id"
-            }
+            },
+            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
           }
         ],
         "responses": {
@@ -3615,7 +3676,8 @@
             "schema": {
               "type": "string",
               "title": "Template Id"
-            }
+            },
+            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
           },
           {
             "name": "version",
@@ -3650,7 +3712,8 @@
                 }
               ],
               "title": "Idempotency-Key"
-            }
+            },
+            "description": "Any unique string you choose, such as a UUID. Retrying with the same key and the same body within 24 hours returns the first response instead of doing the work again; the same key with a different body is refused with 409. Omit it to send without that protection."
           }
         ],
         "requestBody": {
@@ -3715,7 +3778,8 @@
             "schema": {
               "type": "string",
               "title": "Template Id"
-            }
+            },
+            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
           }
         ],
         "responses": {
@@ -3762,7 +3826,8 @@
             "schema": {
               "type": "string",
               "title": "Template Id"
-            }
+            },
+            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
           }
         ],
         "requestBody": {
@@ -3821,7 +3886,8 @@
             "schema": {
               "type": "string",
               "title": "Template Id"
-            }
+            },
+            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
           },
           {
             "name": "version",
@@ -3830,7 +3896,8 @@
             "schema": {
               "type": "integer",
               "title": "Version"
-            }
+            },
+            "description": "The template version's number, from the template's version list."
           }
         ],
         "responses": {
@@ -3879,7 +3946,8 @@
             "schema": {
               "type": "string",
               "title": "Template Id"
-            }
+            },
+            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
           },
           {
             "name": "version",
@@ -3888,7 +3956,8 @@
             "schema": {
               "type": "integer",
               "title": "Version"
-            }
+            },
+            "description": "The template version's number, from the template's version list."
           }
         ],
         "responses": {
@@ -3922,7 +3991,7 @@
           "renders"
         ],
         "summary": "Get Render",
-        "description": "One render: its status, its totals, and how to download it.\n\n`download_url` and `expires_at` are `null` until the render is `completed`,\nand a `failed` render carries a `failure` explaining why. Poll this after an\nasynchronous render.",
+        "description": "Fetch one render by its id: its status, totals, and how to download it.\n\nUse it to follow a render that was started asynchronously, or to get a fresh\nlook at one made earlier. The `id` is the one returned when the render was\nrequested. Poll every second or two until `status` is `completed` or\n`failed`.\n\nReturns `data`, the render: `status`, `document_type`, `template_id`,\n`format`, the `calculation` it printed, and \u2014 once `completed` \u2014 a signed\n`download_url` that needs no API key, valid until `expires_at`. Both are\n`null` before then, and a `failed` render carries a `failure` saying why.\nAn unknown id is a 404.",
         "operationId": "get_render",
         "security": [
           {
@@ -3937,7 +4006,8 @@
             "schema": {
               "type": "string",
               "title": "Render Id"
-            }
+            },
+            "description": "The render's `id`, as returned when the render was requested."
           }
         ],
         "responses": {
@@ -3986,7 +4056,8 @@
             "schema": {
               "type": "string",
               "title": "Render Id"
-            }
+            },
+            "description": "The render's `id`, as returned when the render was requested."
           },
           {
             "name": "token",
@@ -4054,7 +4125,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           },
           {
             "name": "limit",
@@ -4066,7 +4138,8 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           },
           {
             "name": "cursor",
@@ -4082,7 +4155,8 @@
                 }
               ],
               "title": "Cursor"
-            }
+            },
+            "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
           }
         ],
         "responses": {
@@ -4129,7 +4203,8 @@
             "schema": {
               "type": "string",
               "title": "Document Id"
-            }
+            },
+            "description": "The document's `id`, as returned when it was created or listed."
           }
         ],
         "requestBody": {
@@ -4188,7 +4263,8 @@
             "schema": {
               "type": "string",
               "title": "Payment Id"
-            }
+            },
+            "description": "The payment's `id`, as returned when it was recorded."
           }
         ],
         "responses": {
@@ -4235,7 +4311,8 @@
             "schema": {
               "type": "string",
               "title": "Payment Id"
-            }
+            },
+            "description": "The payment's `id`, as returned when it was recorded."
           }
         ],
         "requestBody": {
@@ -4292,7 +4369,8 @@
             "schema": {
               "type": "string",
               "title": "Payment Id"
-            }
+            },
+            "description": "The payment's `id`, as returned when it was recorded."
           }
         ],
         "responses": {
@@ -4344,7 +4422,8 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           },
           {
             "name": "cursor",
@@ -4360,7 +4439,8 @@
                 }
               ],
               "title": "Cursor"
-            }
+            },
+            "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
           }
         ],
         "responses": {
@@ -4455,7 +4535,8 @@
             "schema": {
               "type": "string",
               "title": "Batch Id"
-            }
+            },
+            "description": "The batch's `id`, as returned when the batch was submitted."
           }
         ],
         "responses": {
@@ -4504,7 +4585,8 @@
             "schema": {
               "type": "string",
               "title": "Batch Id"
-            }
+            },
+            "description": "The batch's `id`, as returned when the batch was submitted."
           },
           {
             "name": "limit",
@@ -4516,7 +4598,8 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           },
           {
             "name": "cursor",
@@ -4532,7 +4615,8 @@
                 }
               ],
               "title": "Cursor"
-            }
+            },
+            "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
           }
         ],
         "responses": {
@@ -4581,7 +4665,8 @@
             "schema": {
               "type": "string",
               "title": "Batch Id"
-            }
+            },
+            "description": "The batch's `id`, as returned when the batch was submitted."
           }
         ],
         "responses": {
@@ -4630,7 +4715,8 @@
             "schema": {
               "type": "string",
               "title": "Batch Id"
-            }
+            },
+            "description": "The batch's `id`, as returned when the batch was submitted."
           }
         ],
         "responses": {
@@ -4680,7 +4766,8 @@
             "schema": {
               "type": "string",
               "title": "Delivery Id"
-            }
+            },
+            "description": "The delivery's `id`, from the list of deliveries."
           }
         ],
         "responses": {
@@ -4729,7 +4816,8 @@
             "schema": {
               "type": "string",
               "title": "Delivery Id"
-            }
+            },
+            "description": "The delivery's `id`, from the list of deliveries."
           }
         ],
         "responses": {
@@ -4763,7 +4851,7 @@
           "recurring-invoices"
         ],
         "summary": "Create Recurring Invoice",
-        "description": "Set up a schedule that issues invoices on its own.\n\nStarts `active`, so the first invoice is issued when the schedule next\nfalls due. The invoices it produces are ordinary documents \u2014 read them with\n`list_generated_invoices`.",
+        "description": "Set up a schedule that issues an invoice on its own every period.\n\nUse it for repeat billing \u2014 a monthly retainer, a yearly licence. It needs a\n`business_profile_id` and `customer_id`, and an `invoice_template` that\nevery issued invoice copies. The schedule starts `active`: the first\ninvoice is issued on `start_date` and then every `interval` periods of\n`frequency`, until `end_date` or `max_occurrences`. With `auto_finalize`\neach one is finalized as it is issued; otherwise it waits as a `draft`.\nPause, resume or cancel it with `recurring_transition`.\n\nReturns `data`, the schedule with its `id` (starts `rinv_`) and\n`next_occurrence_date`. The invoices it issues are ordinary documents; read\nthem with `list_generated_invoices`. An unknown profile or customer is a 404.",
         "operationId": "create_recurring_invoice",
         "security": [
           {
@@ -4809,7 +4897,7 @@
           "recurring-invoices"
         ],
         "summary": "List Recurring Invoices",
-        "description": "The schedules on this account, newest first.\n\nThese are the recurring definitions, not the invoices they produce; for\nthose, use `list_generated_invoices`. Narrow with `status`.",
+        "description": "List the recurring schedules on this account, newest first.\n\nUse it to find a schedule's `id`, or to see which are `active`, `paused`,\n`cancelled` or `completed` (filter with `status`). These are the schedules,\nnot the invoices they produce; for those, use `list_generated_invoices`.\n\nReturns `data`, a page of schedules \u2014 each with its `frequency`,\n`next_occurrence_date`, `occurrences_created` and status \u2014 and\n`pagination`; while `pagination.has_more` is true, pass\n`pagination.next_cursor` as `cursor` for the next page.",
         "operationId": "list_recurring_invoices",
         "security": [
           {
@@ -4827,7 +4915,8 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           },
           {
             "name": "cursor",
@@ -4843,7 +4932,8 @@
                 }
               ],
               "title": "Cursor"
-            }
+            },
+            "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
           },
           {
             "name": "status",
@@ -4859,7 +4949,8 @@
                 }
               ],
               "title": "Status"
-            }
+            },
+            "description": "Only schedules in this state: `active`, `paused`, `cancelled` or `completed`."
           }
         ],
         "responses": {
@@ -4908,7 +4999,8 @@
             "schema": {
               "type": "string",
               "title": "Recurring Id"
-            }
+            },
+            "description": "The recurring schedule's `id` (starts `rinv_`), as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -4955,7 +5047,8 @@
             "schema": {
               "type": "string",
               "title": "Recurring Id"
-            }
+            },
+            "description": "The recurring schedule's `id` (starts `rinv_`), as returned when it was created or listed."
           }
         ],
         "requestBody": {
@@ -5012,7 +5105,8 @@
             "schema": {
               "type": "string",
               "title": "Recurring Id"
-            }
+            },
+            "description": "The recurring schedule's `id` (starts `rinv_`), as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -5061,7 +5155,8 @@
             "schema": {
               "type": "string",
               "title": "Recurring Id"
-            }
+            },
+            "description": "The recurring schedule's `id` (starts `rinv_`), as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -5110,7 +5205,8 @@
             "schema": {
               "type": "string",
               "title": "Recurring Id"
-            }
+            },
+            "description": "The recurring schedule's `id` (starts `rinv_`), as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -5144,7 +5240,7 @@
           "recurring-invoices"
         ],
         "summary": "List Generated Invoices",
-        "description": "The invoices one schedule has actually issued, newest first.\n\nThe documents produced by this schedule, as opposed to\n`list_recurring_invoices`, which lists the schedules themselves.",
+        "description": "List the invoices one schedule has actually issued, newest first.\n\nUse it to see what a schedule has billed so far. These are the documents it\nproduced; `list_recurring_invoices` lists the schedules themselves. Each item\nis a full document record, the same shape `get_document` returns \u2014 number,\nstatus, dates and totals \u2014 so there is no need to fetch them one by one.\n\nReturns `data`, a page of documents, and `pagination`; while\n`pagination.has_more` is true, pass `pagination.next_cursor` as `cursor` for\nthe next page. An unknown schedule id is a 404.",
         "operationId": "list_generated_invoices",
         "security": [
           {
@@ -5159,7 +5255,8 @@
             "schema": {
               "type": "string",
               "title": "Recurring Id"
-            }
+            },
+            "description": "The recurring schedule's `id` (starts `rinv_`), as returned when it was created or listed."
           },
           {
             "name": "limit",
@@ -5171,7 +5268,8 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           },
           {
             "name": "cursor",
@@ -5187,7 +5285,8 @@
                 }
               ],
               "title": "Cursor"
-            }
+            },
+            "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
           }
         ],
         "responses": {
@@ -5243,7 +5342,8 @@
                 }
               ],
               "title": "Idempotency-Key"
-            }
+            },
+            "description": "Any unique string you choose, such as a UUID. Retrying with the same key and the same body within 24 hours returns the first response instead of doing the work again; the same key with a different body is refused with 409. Omit it to send without that protection."
           }
         ],
         "requestBody": {
@@ -5302,7 +5402,8 @@
             "schema": {
               "type": "string",
               "title": "File Id"
-            }
+            },
+            "description": "The file's `id`, as returned when it was uploaded."
           }
         ],
         "responses": {
@@ -5349,7 +5450,8 @@
             "schema": {
               "type": "string",
               "title": "File Id"
-            }
+            },
+            "description": "The file's `id`, as returned when it was uploaded."
           }
         ],
         "responses": {
@@ -5429,7 +5531,8 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           },
           {
             "name": "cursor",
@@ -5445,7 +5548,8 @@
                 }
               ],
               "title": "Cursor"
-            }
+            },
+            "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
           }
         ],
         "responses": {
@@ -5552,7 +5656,8 @@
               "pattern": "^(success|error)?$",
               "default": "",
               "title": "Status"
-            }
+            },
+            "description": "`success` for requests answered below 400, `error` for 400 and above. Omit it for both."
           },
           {
             "name": "limit",
@@ -5564,7 +5669,8 @@
               "minimum": 1,
               "default": 100,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           }
         ],
         "responses": {
@@ -5616,7 +5722,8 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           },
           {
             "name": "cursor",
@@ -5632,7 +5739,8 @@
                 }
               ],
               "title": "Cursor"
-            }
+            },
+            "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
           }
         ],
         "responses": {
@@ -5727,7 +5835,8 @@
             "schema": {
               "type": "string",
               "title": "Sequence Id"
-            }
+            },
+            "description": "The numbering sequence's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -5774,7 +5883,8 @@
             "schema": {
               "type": "string",
               "title": "Sequence Id"
-            }
+            },
+            "description": "The numbering sequence's `id`, as returned when it was created or listed."
           }
         ],
         "requestBody": {
@@ -5831,7 +5941,8 @@
             "schema": {
               "type": "string",
               "title": "Sequence Id"
-            }
+            },
+            "description": "The numbering sequence's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -5880,7 +5991,8 @@
             "schema": {
               "type": "string",
               "title": "Sequence Id"
-            }
+            },
+            "description": "The numbering sequence's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -5929,7 +6041,8 @@
             "schema": {
               "type": "string",
               "title": "Sequence Id"
-            }
+            },
+            "description": "The numbering sequence's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -5981,7 +6094,8 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           },
           {
             "name": "cursor",
@@ -5997,7 +6111,8 @@
                 }
               ],
               "title": "Cursor"
-            }
+            },
+            "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
           }
         ],
         "responses": {
@@ -6092,7 +6207,8 @@
             "schema": {
               "type": "string",
               "title": "Tax Rate Id"
-            }
+            },
+            "description": "The tax rate's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -6139,7 +6255,8 @@
             "schema": {
               "type": "string",
               "title": "Tax Rate Id"
-            }
+            },
+            "description": "The tax rate's `id`, as returned when it was created or listed."
           }
         ],
         "requestBody": {
@@ -6196,7 +6313,8 @@
             "schema": {
               "type": "string",
               "title": "Tax Rate Id"
-            }
+            },
+            "description": "The tax rate's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -6248,7 +6366,8 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           },
           {
             "name": "cursor",
@@ -6264,7 +6383,8 @@
                 }
               ],
               "title": "Cursor"
-            }
+            },
+            "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
           }
         ],
         "responses": {
@@ -6313,7 +6433,8 @@
             "schema": {
               "type": "string",
               "title": "Job Id"
-            }
+            },
+            "description": "The job's `id`, as returned when the job was started."
           }
         ],
         "responses": {
@@ -6362,7 +6483,8 @@
             "schema": {
               "type": "string",
               "title": "Job Id"
-            }
+            },
+            "description": "The job's `id`, as returned when the job was started."
           }
         ],
         "responses": {
@@ -6411,7 +6533,8 @@
             "schema": {
               "type": "string",
               "title": "Job Id"
-            }
+            },
+            "description": "The job's `id`, as returned when the job was started."
           }
         ],
         "responses": {
@@ -6508,7 +6631,8 @@
             "schema": {
               "type": "string",
               "title": "Import Id"
-            }
+            },
+            "description": "The import's `id`, as returned when the file was uploaded."
           }
         ],
         "responses": {
@@ -6557,7 +6681,8 @@
             "schema": {
               "type": "string",
               "title": "Import Id"
-            }
+            },
+            "description": "The import's `id`, as returned when the file was uploaded."
           }
         ],
         "responses": {
@@ -6606,7 +6731,8 @@
             "schema": {
               "type": "string",
               "title": "Import Id"
-            }
+            },
+            "description": "The import's `id`, as returned when the file was uploaded."
           }
         ],
         "responses": {
@@ -6865,7 +6991,8 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           },
           {
             "name": "cursor",
@@ -6881,7 +7008,8 @@
                 }
               ],
               "title": "Cursor"
-            }
+            },
+            "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
           }
         ],
         "responses": {
@@ -6935,7 +7063,8 @@
                 }
               ],
               "title": "Idempotency-Key"
-            }
+            },
+            "description": "Any unique string you choose, such as a UUID. Retrying with the same key and the same body within 24 hours returns the first response instead of doing the work again; the same key with a different body is refused with 409. Omit it to send without that protection."
           }
         ],
         "requestBody": {
@@ -6994,7 +7123,8 @@
             "schema": {
               "type": "string",
               "title": "Workspace Id"
-            }
+            },
+            "description": "The workspace's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -7041,7 +7171,8 @@
             "schema": {
               "type": "string",
               "title": "Workspace Id"
-            }
+            },
+            "description": "The workspace's `id`, as returned when it was created or listed."
           },
           {
             "name": "Idempotency-Key",
@@ -7057,7 +7188,8 @@
                 }
               ],
               "title": "Idempotency-Key"
-            }
+            },
+            "description": "Any unique string you choose, such as a UUID. Retrying with the same key and the same body within 24 hours returns the first response instead of doing the work again; the same key with a different body is refused with 409. Omit it to send without that protection."
           }
         ],
         "requestBody": {
@@ -7114,7 +7246,8 @@
             "schema": {
               "type": "string",
               "title": "Workspace Id"
-            }
+            },
+            "description": "The workspace's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -7163,7 +7296,8 @@
             "schema": {
               "type": "string",
               "title": "Workspace Id"
-            }
+            },
+            "description": "The workspace's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -7210,7 +7344,8 @@
             "schema": {
               "type": "string",
               "title": "Workspace Id"
-            }
+            },
+            "description": "The workspace's `id`, as returned when it was created or listed."
           },
           {
             "name": "Idempotency-Key",
@@ -7226,7 +7361,8 @@
                 }
               ],
               "title": "Idempotency-Key"
-            }
+            },
+            "description": "Any unique string you choose, such as a UUID. Retrying with the same key and the same body within 24 hours returns the first response instead of doing the work again; the same key with a different body is refused with 409. Omit it to send without that protection."
           }
         ],
         "requestBody": {
@@ -7285,7 +7421,8 @@
             "schema": {
               "type": "string",
               "title": "Workspace Id"
-            }
+            },
+            "description": "The workspace's `id`, as returned when it was created or listed."
           },
           {
             "name": "member_id",
@@ -7294,7 +7431,8 @@
             "schema": {
               "type": "string",
               "title": "Member Id"
-            }
+            },
+            "description": "The workspace member's `id`, from the workspace's member list."
           }
         ],
         "requestBody": {
@@ -7351,7 +7489,8 @@
             "schema": {
               "type": "string",
               "title": "Workspace Id"
-            }
+            },
+            "description": "The workspace's `id`, as returned when it was created or listed."
           },
           {
             "name": "member_id",
@@ -7360,7 +7499,8 @@
             "schema": {
               "type": "string",
               "title": "Member Id"
-            }
+            },
+            "description": "The workspace member's `id`, from the workspace's member list."
           }
         ],
         "responses": {
@@ -7412,7 +7552,8 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           },
           {
             "name": "cursor",
@@ -7428,7 +7569,8 @@
                 }
               ],
               "title": "Cursor"
-            }
+            },
+            "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
           }
         ],
         "responses": {
@@ -7523,7 +7665,8 @@
             "schema": {
               "type": "string",
               "title": "Endpoint Id"
-            }
+            },
+            "description": "The webhook endpoint's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -7570,7 +7713,8 @@
             "schema": {
               "type": "string",
               "title": "Endpoint Id"
-            }
+            },
+            "description": "The webhook endpoint's `id`, as returned when it was created or listed."
           }
         ],
         "requestBody": {
@@ -7627,7 +7771,8 @@
             "schema": {
               "type": "string",
               "title": "Endpoint Id"
-            }
+            },
+            "description": "The webhook endpoint's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -7676,7 +7821,8 @@
             "schema": {
               "type": "string",
               "title": "Endpoint Id"
-            }
+            },
+            "description": "The webhook endpoint's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -7725,7 +7871,8 @@
             "schema": {
               "type": "string",
               "title": "Endpoint Id"
-            }
+            },
+            "description": "The webhook endpoint's `id`, as returned when it was created or listed."
           }
         ],
         "responses": {
@@ -7777,7 +7924,8 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           },
           {
             "name": "cursor",
@@ -7793,7 +7941,8 @@
                 }
               ],
               "title": "Cursor"
-            }
+            },
+            "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
           }
         ],
         "responses": {
@@ -7842,7 +7991,8 @@
             "schema": {
               "type": "string",
               "title": "Delivery Id"
-            }
+            },
+            "description": "The delivery's `id`, from the list of deliveries."
           }
         ],
         "responses": {
@@ -7891,7 +8041,8 @@
             "schema": {
               "type": "string",
               "title": "Delivery Id"
-            }
+            },
+            "description": "The delivery's `id`, from the list of deliveries."
           }
         ],
         "responses": {
@@ -8123,7 +8274,8 @@
               "minimum": 1,
               "default": 50,
               "title": "Limit"
-            }
+            },
+            "description": "How many items to return in this page. Fewer come back on the last page."
           },
           {
             "name": "cursor",
@@ -8139,7 +8291,8 @@
                 }
               ],
               "title": "Cursor"
-            }
+            },
+            "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
           },
           {
             "name": "action",
@@ -8155,7 +8308,8 @@
                 }
               ],
               "title": "Action"
-            }
+            },
+            "description": "Only events with this action, such as `customer.created` or `api_key.revoked`."
           },
           {
             "name": "resource_type",
@@ -8171,7 +8325,8 @@
                 }
               ],
               "title": "Resource Type"
-            }
+            },
+            "description": "Only events about this kind of object, such as `customer`."
           },
           {
             "name": "resource_id",
@@ -8187,7 +8342,8 @@
                 }
               ],
               "title": "Resource Id"
-            }
+            },
+            "description": "Only events about the object with this `id`."
           }
         ],
         "responses": {
@@ -8236,7 +8392,8 @@
             "schema": {
               "type": "string",
               "title": "Audit Event Id"
-            }
+            },
+            "description": "The audit event's `id`, from the audit event list."
           }
         ],
         "responses": {
@@ -9821,6 +9978,7 @@
           "legal_name": {
             "type": "string",
             "title": "Legal Name",
+            "description": "Your registered company name. Printed as the seller's legal name, and as the name too unless `display_name` is set.",
             "examples": [
               "Acme Corp Inc."
             ]
@@ -9835,6 +9993,7 @@
               }
             ],
             "title": "Display Name",
+            "description": "The trading name to print instead of `legal_name`, if it differs.",
             "examples": [
               "Acme Corp"
             ]
@@ -9864,6 +10023,7 @@
               }
             ],
             "title": "Email",
+            "description": "Email address, printed on documents.",
             "examples": [
               "billing@acme.com"
             ]
@@ -9878,6 +10038,7 @@
               }
             ],
             "title": "Phone",
+            "description": "Phone number, printed on documents.",
             "examples": [
               "+1-555-123-4567"
             ]
@@ -9892,6 +10053,7 @@
               }
             ],
             "title": "Website",
+            "description": "Website, printed on documents.",
             "examples": [
               "https://acme.com"
             ]
@@ -9906,6 +10068,7 @@
               }
             ],
             "title": "Tax Id",
+            "description": "Your tax registration, such as a VAT number or EIN, as it should print. On an e-invoice it is the seller's VAT identifier (BT-31).",
             "examples": [
               "US-EIN-12-3456789"
             ]
@@ -9918,7 +10081,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Your address as it prints on documents. `line1` is required once an address is given; `country` is a two-letter ISO code, which e-invoicing requires."
           },
           "bank_account": {
             "anyOf": [
@@ -9952,6 +10116,7 @@
               }
             ],
             "title": "Default Currency",
+            "description": "Stored with the profile for your reference. Documents do not inherit it: set it on each document.",
             "examples": [
               "USD"
             ]
@@ -9966,6 +10131,7 @@
               }
             ],
             "title": "Default Locale",
+            "description": "Stored with the profile for your reference. Documents do not inherit it: set it on each document.",
             "examples": [
               "en-US"
             ]
@@ -9980,6 +10146,7 @@
               }
             ],
             "title": "Default Timezone",
+            "description": "Stored with the profile for your reference. Documents do not inherit it: set it on each document.",
             "examples": [
               "America/New_York"
             ]
@@ -9994,6 +10161,7 @@
               }
             ],
             "title": "Logo File Id",
+            "description": "Stored with the profile for your reference; documents do not print it. A logo prints from the branding of the document or its template.",
             "examples": [
               "file_01ABC"
             ]
@@ -10010,6 +10178,7 @@
           "legal_name": {
             "type": "string",
             "title": "Legal Name",
+            "description": "Your registered company name. Printed as the seller's legal name, and as the name too unless `display_name` is set.",
             "examples": [
               "Acme Corp Inc."
             ]
@@ -10024,6 +10193,7 @@
               }
             ],
             "title": "Display Name",
+            "description": "The trading name to print instead of `legal_name`, if it differs.",
             "examples": [
               "Acme Corp"
             ]
@@ -10053,6 +10223,7 @@
               }
             ],
             "title": "Email",
+            "description": "Email address, printed on documents.",
             "examples": [
               "billing@acme.com"
             ]
@@ -10067,6 +10238,7 @@
               }
             ],
             "title": "Phone",
+            "description": "Phone number, printed on documents.",
             "examples": [
               "+1-555-123-4567"
             ]
@@ -10081,6 +10253,7 @@
               }
             ],
             "title": "Website",
+            "description": "Website, printed on documents.",
             "examples": [
               "https://acme.com"
             ]
@@ -10095,6 +10268,7 @@
               }
             ],
             "title": "Tax Id",
+            "description": "Your tax registration, such as a VAT number or EIN, as it should print. On an e-invoice it is the seller's VAT identifier (BT-31).",
             "examples": [
               "US-EIN-12-3456789"
             ]
@@ -10107,7 +10281,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Your address as it prints on documents. `line1` is required once an address is given; `country` is a two-letter ISO code, which e-invoicing requires."
           },
           "bank_account": {
             "anyOf": [
@@ -10141,6 +10316,7 @@
               }
             ],
             "title": "Default Currency",
+            "description": "Stored with the profile for your reference. Documents do not inherit it: set it on each document.",
             "examples": [
               "USD"
             ]
@@ -10155,6 +10331,7 @@
               }
             ],
             "title": "Default Locale",
+            "description": "Stored with the profile for your reference. Documents do not inherit it: set it on each document.",
             "examples": [
               "en-US"
             ]
@@ -10169,6 +10346,7 @@
               }
             ],
             "title": "Default Timezone",
+            "description": "Stored with the profile for your reference. Documents do not inherit it: set it on each document.",
             "examples": [
               "America/New_York"
             ]
@@ -10183,6 +10361,7 @@
               }
             ],
             "title": "Logo File Id",
+            "description": "Stored with the profile for your reference; documents do not print it. A logo prints from the branding of the document or its template.",
             "examples": [
               "file_01ABC"
             ]
@@ -10213,7 +10392,8 @@
         "properties": {
           "legal_name": {
             "type": "string",
-            "title": "Legal Name"
+            "title": "Legal Name",
+            "description": "Your registered company name. Printed as the seller's legal name, and as the name too unless `display_name` is set."
           },
           "display_name": {
             "anyOf": [
@@ -10224,7 +10404,8 @@
                 "type": "null"
               }
             ],
-            "title": "Display Name"
+            "title": "Display Name",
+            "description": "The trading name to print instead of `legal_name`, if it differs."
           },
           "contact_name": {
             "anyOf": [
@@ -10235,7 +10416,8 @@
                 "type": "null"
               }
             ],
-            "title": "Contact Name"
+            "title": "Contact Name",
+            "description": "Who to ask about an invoice \u2014 a person or a department, not the company. EN 16931 calls it the contact point (BT-41 for the seller, BT-56 for the buyer); some national rulesets require it."
           },
           "email": {
             "anyOf": [
@@ -10246,7 +10428,8 @@
                 "type": "null"
               }
             ],
-            "title": "Email"
+            "title": "Email",
+            "description": "Email address, printed on documents."
           },
           "phone": {
             "anyOf": [
@@ -10257,7 +10440,8 @@
                 "type": "null"
               }
             ],
-            "title": "Phone"
+            "title": "Phone",
+            "description": "Phone number, printed on documents."
           },
           "website": {
             "anyOf": [
@@ -10268,7 +10452,8 @@
                 "type": "null"
               }
             ],
-            "title": "Website"
+            "title": "Website",
+            "description": "Website, printed on documents."
           },
           "tax_id": {
             "anyOf": [
@@ -10279,7 +10464,8 @@
                 "type": "null"
               }
             ],
-            "title": "Tax Id"
+            "title": "Tax Id",
+            "description": "Your tax registration, such as a VAT number or EIN, as it should print. On an e-invoice it is the seller's VAT identifier (BT-31)."
           },
           "address": {
             "anyOf": [
@@ -10289,7 +10475,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Your address as it prints on documents. `line1` is required once an address is given; `country` is a two-letter ISO code, which e-invoicing requires."
           },
           "bank_account": {
             "anyOf": [
@@ -10299,7 +10486,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Where to send the money. Becomes the invoice's payment instructions (BG-16) unless a document states an account of its own; some national rulesets require them."
           },
           "electronic_address": {
             "anyOf": [
@@ -10309,7 +10497,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Network address for e-invoicing. Required by Peppol; not the tax id."
           },
           "default_currency": {
             "anyOf": [
@@ -10320,7 +10509,8 @@
                 "type": "null"
               }
             ],
-            "title": "Default Currency"
+            "title": "Default Currency",
+            "description": "Stored with the profile for your reference. Documents do not inherit it: set it on each document."
           },
           "default_locale": {
             "anyOf": [
@@ -10331,7 +10521,8 @@
                 "type": "null"
               }
             ],
-            "title": "Default Locale"
+            "title": "Default Locale",
+            "description": "Stored with the profile for your reference. Documents do not inherit it: set it on each document."
           },
           "default_timezone": {
             "anyOf": [
@@ -10342,7 +10533,8 @@
                 "type": "null"
               }
             ],
-            "title": "Default Timezone"
+            "title": "Default Timezone",
+            "description": "Stored with the profile for your reference. Documents do not inherit it: set it on each document."
           },
           "logo_file_id": {
             "anyOf": [
@@ -10353,7 +10545,8 @@
                 "type": "null"
               }
             ],
-            "title": "Logo File Id"
+            "title": "Logo File Id",
+            "description": "Stored with the profile for your reference; documents do not print it. A logo prints from the branding of the document or its template."
           }
         },
         "type": "object",
@@ -10852,6 +11045,7 @@
           "name": {
             "type": "string",
             "title": "Name",
+            "description": "The customer's name as it prints on documents: a person or a company.",
             "examples": [
               "Jane Smith"
             ]
@@ -10881,6 +11075,7 @@
               }
             ],
             "title": "Email",
+            "description": "Email address, printed on documents.",
             "examples": [
               "jane@example.com"
             ]
@@ -10895,6 +11090,7 @@
               }
             ],
             "title": "Phone",
+            "description": "Phone number, printed on documents.",
             "examples": [
               "+1-555-987-6543"
             ]
@@ -10909,6 +11105,7 @@
               }
             ],
             "title": "Tax Id",
+            "description": "The customer's tax registration, such as a VAT number, as it should print. On an e-invoice it is the buyer's VAT identifier (BT-48).",
             "examples": [
               "US-EIN-98-7654321"
             ]
@@ -10921,7 +11118,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "The address printed as the customer's on documents. `line1` is required once an address is given; `country` is a two-letter ISO code."
           },
           "shipping_address": {
             "anyOf": [
@@ -10931,7 +11129,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Where goods go, kept for your records. Documents do not print it; a document's own `ship_to` does that."
           },
           "electronic_address": {
             "anyOf": [
@@ -10954,7 +11153,8 @@
                 "type": "null"
               }
             ],
-            "title": "Metadata"
+            "title": "Metadata",
+            "description": "Your own key-value data, stored and returned as given and never printed. Use it to keep your system's id for this record."
           }
         },
         "type": "object",
@@ -10968,6 +11168,7 @@
           "name": {
             "type": "string",
             "title": "Name",
+            "description": "The customer's name as it prints on documents: a person or a company.",
             "examples": [
               "Jane Smith"
             ]
@@ -10997,6 +11198,7 @@
               }
             ],
             "title": "Email",
+            "description": "Email address, printed on documents.",
             "examples": [
               "jane@example.com"
             ]
@@ -11011,6 +11213,7 @@
               }
             ],
             "title": "Phone",
+            "description": "Phone number, printed on documents.",
             "examples": [
               "+1-555-987-6543"
             ]
@@ -11025,6 +11228,7 @@
               }
             ],
             "title": "Tax Id",
+            "description": "The customer's tax registration, such as a VAT number, as it should print. On an e-invoice it is the buyer's VAT identifier (BT-48).",
             "examples": [
               "US-EIN-98-7654321"
             ]
@@ -11037,7 +11241,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "The address printed as the customer's on documents. `line1` is required once an address is given; `country` is a two-letter ISO code."
           },
           "shipping_address": {
             "anyOf": [
@@ -11047,7 +11252,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Where goods go, kept for your records. Documents do not print it; a document's own `ship_to` does that."
           },
           "electronic_address": {
             "anyOf": [
@@ -11070,7 +11276,8 @@
                 "type": "null"
               }
             ],
-            "title": "Metadata"
+            "title": "Metadata",
+            "description": "Your own key-value data, stored and returned as given and never printed. Use it to keep your system's id for this record."
           },
           "id": {
             "type": "string",
@@ -11098,7 +11305,8 @@
         "properties": {
           "name": {
             "type": "string",
-            "title": "Name"
+            "title": "Name",
+            "description": "The customer's name as it prints on documents: a person or a company."
           },
           "contact_name": {
             "anyOf": [
@@ -11109,7 +11317,8 @@
                 "type": "null"
               }
             ],
-            "title": "Contact Name"
+            "title": "Contact Name",
+            "description": "Who to ask about an invoice \u2014 a person or a department, not the company. EN 16931 calls it the contact point (BT-41 for the seller, BT-56 for the buyer); some national rulesets require it."
           },
           "email": {
             "anyOf": [
@@ -11120,7 +11329,8 @@
                 "type": "null"
               }
             ],
-            "title": "Email"
+            "title": "Email",
+            "description": "Email address, printed on documents."
           },
           "phone": {
             "anyOf": [
@@ -11131,7 +11341,8 @@
                 "type": "null"
               }
             ],
-            "title": "Phone"
+            "title": "Phone",
+            "description": "Phone number, printed on documents."
           },
           "tax_id": {
             "anyOf": [
@@ -11142,7 +11353,8 @@
                 "type": "null"
               }
             ],
-            "title": "Tax Id"
+            "title": "Tax Id",
+            "description": "The customer's tax registration, such as a VAT number, as it should print. On an e-invoice it is the buyer's VAT identifier (BT-48)."
           },
           "billing_address": {
             "anyOf": [
@@ -11152,7 +11364,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "The address printed as the customer's on documents. `line1` is required once an address is given; `country` is a two-letter ISO code."
           },
           "shipping_address": {
             "anyOf": [
@@ -11162,7 +11375,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Where goods go, kept for your records. Documents do not print it; a document's own `ship_to` does that."
           },
           "electronic_address": {
             "anyOf": [
@@ -11172,7 +11386,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Network address for e-invoicing. Required by Peppol; not the tax id."
           },
           "metadata": {
             "anyOf": [
@@ -11184,7 +11399,8 @@
                 "type": "null"
               }
             ],
-            "title": "Metadata"
+            "title": "Metadata",
+            "description": "Your own key-value data, stored and returned as given and never printed. Use it to keep your system's id for this record."
           }
         },
         "type": "object",
@@ -11343,6 +11559,7 @@
             },
             "type": "array",
             "title": "To",
+            "description": "Recipient email addresses. Not taken from the customer record, so pass the customer's email here.",
             "examples": [
               [
                 "client@example.com"
@@ -11355,6 +11572,7 @@
             },
             "type": "array",
             "title": "Cc",
+            "description": "Addresses to copy.",
             "examples": [
               []
             ]
@@ -11365,6 +11583,7 @@
             },
             "type": "array",
             "title": "Bcc",
+            "description": "Addresses to copy unseen.",
             "examples": [
               []
             ]
@@ -11379,6 +11598,7 @@
               }
             ],
             "title": "Subject",
+            "description": "Subject line. Defaults to the document's type and number.",
             "examples": [
               "Invoice INV-2026-001"
             ]
@@ -11393,6 +11613,7 @@
               }
             ],
             "title": "Message",
+            "description": "Your own text for the body of the email.",
             "examples": [
               "Please find your invoice attached."
             ]
@@ -11400,6 +11621,7 @@
           "attach_pdf": {
             "type": "boolean",
             "title": "Attach Pdf",
+            "description": "Attach the document's most recent render as a PDF. True needs a render to exist already; false sends the email without one.",
             "default": true
           }
         },
@@ -11482,10 +11704,12 @@
               "delivery_note"
             ],
             "title": "Document Type",
+            "description": "Which kind of document: `invoice`, `credit_note`, `debit_note`, `quote`, `receipt`, `proforma`, `purchase_order` or `delivery_note`. Types differ in title and labels, not in the shape of `data`.",
             "default": "invoice"
           },
           "data": {
-            "$ref": "#/components/schemas/DocumentInvoiceDataInput"
+            "$ref": "#/components/schemas/DocumentInvoiceDataInput",
+            "description": "The whole document inline: `invoice_number`, `issue_date`, `currency`, the `seller` and `buyer`, and `line_items`, plus optional taxes, discounts, shipping, notes and payment details. Send prices and quantities only; every total is computed from them."
           }
         },
         "type": "object",
@@ -11525,15 +11749,17 @@
               "delivery_note"
             ],
             "title": "Document Type",
+            "description": "Which kind of document: `invoice`, `credit_note`, `debit_note`, `quote`, `receipt`, `proforma`, `purchase_order` or `delivery_note`. Types differ in title and labels, not in the shape of `data`.",
             "default": "invoice"
           },
           "data": {
-            "$ref": "#/components/schemas/DocumentInvoiceDataInput"
+            "$ref": "#/components/schemas/DocumentInvoiceDataInput",
+            "description": "The whole document inline: `invoice_number`, `issue_date`, `currency`, the `seller` and `buyer`, and `line_items`, plus optional taxes, discounts, shipping, notes and payment details. Send prices and quantities only; every total is computed from them."
           },
           "profile": {
             "type": "string",
             "title": "Profile",
-            "description": "Which ruleset to hold the document to. Rulesets differ: a document valid under one can be rejected by another, so there is no default.",
+            "description": "Which ruleset to hold the document to, one of: `factur_x_en16931` (Factur-X / ZUGFeRD (EN 16931 profile)); `peppol_bis_billing_3` (Peppol BIS Billing 3.0); `xrechnung_ubl` (XRechnung 3.0 (UBL)); `xrechnung_cii` (XRechnung 3.0 (CII)). Rulesets differ: a document valid under one can be rejected by another, so there is no default. The XML syntax follows from it.",
             "examples": [
               "peppol_bis_billing_3"
             ]
@@ -11573,11 +11799,13 @@
               "delivery_note"
             ],
             "title": "Document Type",
+            "description": "Which kind of document: `invoice`, `credit_note`, `debit_note`, `quote`, `receipt`, `proforma`, `purchase_order` or `delivery_note`. Types differ in title, numbering and lifecycle, not in the shape of the data.",
             "default": "invoice"
           },
           "number": {
             "type": "string",
             "title": "Number",
+            "description": "The document number as printed, such as `INV-2026-001`. Unique within your account: a number another document already holds is refused with 409.",
             "examples": [
               "INV-2026-001"
             ]
@@ -11586,6 +11814,7 @@
             "type": "string",
             "format": "date",
             "title": "Issue Date",
+            "description": "The date the document is issued, `YYYY-MM-DD`.",
             "examples": [
               "2026-07-20"
             ]
@@ -11601,6 +11830,7 @@
               }
             ],
             "title": "Due Date",
+            "description": "When payment is due, `YYYY-MM-DD`. Omit for no due date.",
             "examples": [
               "2026-08-19"
             ]
@@ -11610,6 +11840,7 @@
             "maxLength": 3,
             "minLength": 3,
             "title": "Currency",
+            "description": "Three-letter ISO 4217 code, such as `USD` or `EUR`. Every amount on the document is in this currency.",
             "examples": [
               "USD"
             ]
@@ -11624,6 +11855,7 @@
               }
             ],
             "title": "Locale",
+            "description": "Stored with the document, such as `en-US`. It does not yet change the language or number format of the PDF.",
             "default": "en-US",
             "examples": [
               "en-US"
@@ -11632,13 +11864,15 @@
           "business_profile_id": {
             "type": "string",
             "title": "Business Profile Id",
+            "description": "The `id` of the business profile to issue as (starts `biz_`): the seller printed on the document. An id not on your account is refused with 404.",
             "examples": [
-              "bp_01ABC"
+              "biz_01ABC"
             ]
           },
           "customer_id": {
             "type": "string",
             "title": "Customer Id",
+            "description": "The `id` of the stored customer to bill (starts `cus_`): the buyer printed on the document, with their billing address. An id not on your account is refused with 404.",
             "examples": [
               "cus_01XYZ"
             ]
@@ -11653,6 +11887,7 @@
               }
             ],
             "title": "Source Document Id",
+            "description": "The `id` of the document this one follows from. Required for a `credit_note` or `debit_note`, which must name the invoice they adjust; optional for an invoice (from a quote, proforma or purchase order), a receipt (from an invoice) and a delivery note (from a purchase order or invoice); ignored for other types.",
             "examples": [
               "inv_01ABC"
             ]
@@ -11667,6 +11902,7 @@
               }
             ],
             "title": "Reason",
+            "description": "Why a `credit_note` or `debit_note` was issued, printed on it. Ignored for other types.",
             "examples": [
               "Order cancelled"
             ]
@@ -11679,7 +11915,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Where the goods go, printed as the delivery address if given."
           },
           "buyer_reference": {
             "anyOf": [
@@ -11732,14 +11969,16 @@
               "$ref": "#/components/schemas/StandardLineItemInput"
             },
             "type": "array",
-            "title": "Line Items"
+            "title": "Line Items",
+            "description": "What is being billed, one entry per line: `name`, `quantity` and `unit_price` as decimal strings, with optional per-line taxes and discounts. Send prices only \u2014 every total is computed from these."
           },
           "discounts": {
             "items": {
               "$ref": "#/components/schemas/LineItemDiscountInput"
             },
             "type": "array",
-            "title": "Discounts"
+            "title": "Discounts",
+            "description": "Discounts on the whole document, each `percentage` or a `fixed` amount. They reduce the taxable value, spread across the lines in proportion, before tax. A discount on one line goes on that line item instead."
           },
           "shipping": {
             "anyOf": [
@@ -11749,28 +11988,32 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "A shipping charge, added after discounts and tax; set `taxable` if tax applies to it."
           },
           "notes": {
             "items": {
               "$ref": "#/components/schemas/InvoiceNoteInput"
             },
             "type": "array",
-            "title": "Notes"
+            "title": "Notes",
+            "description": "Free-text notes printed on the document, such as a thank-you."
           },
           "terms": {
             "items": {
               "$ref": "#/components/schemas/InvoiceTermInput"
             },
             "type": "array",
-            "title": "Terms"
+            "title": "Terms",
+            "description": "Terms printed on the document, such as payment terms."
           },
           "custom_fields": {
             "items": {
               "$ref": "#/components/schemas/InvoiceCustomFieldInput"
             },
             "type": "array",
-            "title": "Custom Fields"
+            "title": "Custom Fields",
+            "description": "Extra labelled values printed on the document, such as a PO number."
           },
           "payment": {
             "anyOf": [
@@ -11780,7 +12023,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "How to pay: a bank account, a payment link, accepted methods and instructions, printed on the document. A bank account here overrides the business profile's."
           },
           "branding": {
             "anyOf": [
@@ -11790,7 +12034,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Logo, colours, font and header or footer text for this document. Overrides a saved branding profile."
           },
           "branding_profile_id": {
             "anyOf": [
@@ -11802,6 +12047,7 @@
               }
             ],
             "title": "Branding Profile Id",
+            "description": "The `id` of a saved branding profile to use. Ignored when `branding` is given inline.",
             "examples": [
               "brnd_01ABC"
             ]
@@ -12350,6 +12596,7 @@
               "facturx_pdf"
             ],
             "title": "Format",
+            "description": "`pdf` for a plain PDF. `facturx_pdf` embeds the EN 16931 CII XML in a PDF/A-3 (Factur-X / ZUGFeRD); only invoices and credit notes can be hybrid, and the document must pass the e-invoicing rules.",
             "default": "pdf"
           },
           "delivery": {
@@ -12359,6 +12606,7 @@
               "binary"
             ],
             "title": "Delivery",
+            "description": "`url` answers with JSON carrying a signed `download_url`. `binary` answers with the PDF bytes themselves; it cannot be combined with `async` mode.",
             "default": "url"
           },
           "mode": {
@@ -12540,7 +12788,8 @@
                 "type": "null"
               }
             ],
-            "title": "Number"
+            "title": "Number",
+            "description": "The document number as printed, such as `INV-2026-001`. Unique within your account: a number another document already holds is refused with 409."
           },
           "document_type": {
             "anyOf": [
@@ -12561,7 +12810,8 @@
                 "type": "null"
               }
             ],
-            "title": "Document Type"
+            "title": "Document Type",
+            "description": "Which kind of document: `invoice`, `credit_note`, `debit_note`, `quote`, `receipt`, `proforma`, `purchase_order` or `delivery_note`. Types differ in title, numbering and lifecycle, not in the shape of the data."
           },
           "issue_date": {
             "anyOf": [
@@ -12573,7 +12823,8 @@
                 "type": "null"
               }
             ],
-            "title": "Issue Date"
+            "title": "Issue Date",
+            "description": "The date the document is issued, `YYYY-MM-DD`."
           },
           "due_date": {
             "anyOf": [
@@ -12585,7 +12836,8 @@
                 "type": "null"
               }
             ],
-            "title": "Due Date"
+            "title": "Due Date",
+            "description": "When payment is due, `YYYY-MM-DD`. Omit for no due date."
           },
           "currency": {
             "anyOf": [
@@ -12598,7 +12850,8 @@
                 "type": "null"
               }
             ],
-            "title": "Currency"
+            "title": "Currency",
+            "description": "Three-letter ISO 4217 code, such as `USD` or `EUR`. Every amount on the document is in this currency."
           },
           "locale": {
             "anyOf": [
@@ -12609,7 +12862,8 @@
                 "type": "null"
               }
             ],
-            "title": "Locale"
+            "title": "Locale",
+            "description": "Stored with the document, such as `en-US`. It does not yet change the language or number format of the PDF."
           },
           "business_profile_id": {
             "anyOf": [
@@ -12620,7 +12874,8 @@
                 "type": "null"
               }
             ],
-            "title": "Business Profile Id"
+            "title": "Business Profile Id",
+            "description": "The `id` of the business profile to issue as (starts `biz_`): the seller printed on the document. An id not on your account is refused with 404."
           },
           "customer_id": {
             "anyOf": [
@@ -12631,7 +12886,8 @@
                 "type": "null"
               }
             ],
-            "title": "Customer Id"
+            "title": "Customer Id",
+            "description": "The `id` of the stored customer to bill (starts `cus_`): the buyer printed on the document, with their billing address. An id not on your account is refused with 404."
           },
           "source_document_id": {
             "anyOf": [
@@ -12642,7 +12898,8 @@
                 "type": "null"
               }
             ],
-            "title": "Source Document Id"
+            "title": "Source Document Id",
+            "description": "The `id` of the document this one follows from. Required for a `credit_note` or `debit_note`, which must name the invoice they adjust; optional for an invoice (from a quote, proforma or purchase order), a receipt (from an invoice) and a delivery note (from a purchase order or invoice); ignored for other types."
           },
           "reason": {
             "anyOf": [
@@ -12653,7 +12910,8 @@
                 "type": "null"
               }
             ],
-            "title": "Reason"
+            "title": "Reason",
+            "description": "Why a `credit_note` or `debit_note` was issued, printed on it. Ignored for other types."
           },
           "ship_to": {
             "anyOf": [
@@ -12663,7 +12921,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Where the goods go, printed as the delivery address if given."
           },
           "buyer_reference": {
             "anyOf": [
@@ -12674,7 +12933,8 @@
                 "type": "null"
               }
             ],
-            "title": "Buyer Reference"
+            "title": "Buyer Reference",
+            "description": "BT-10. Mandatory in Peppol BIS unless an order reference is present \u2014 often the buyer's own PO or cost-centre string."
           },
           "tax_scheme": {
             "anyOf": [
@@ -12685,7 +12945,8 @@
                 "type": "null"
               }
             ],
-            "title": "Tax Scheme"
+            "title": "Tax Scheme",
+            "description": "UNCL5153 \u2014 what kind of tax this document states. Required to produce or check an e-invoice, where it must be `VAT`."
           },
           "delivery_date": {
             "anyOf": [
@@ -12697,7 +12958,8 @@
                 "type": "null"
               }
             ],
-            "title": "Delivery Date"
+            "title": "Delivery Date",
+            "description": "BT-72. When the goods or services were actually supplied \u2014 not the issue date, and what decides the VAT period. XRechnung requires this, an invoicing period, or a period on every line."
           },
           "line_items": {
             "anyOf": [
@@ -12711,7 +12973,8 @@
                 "type": "null"
               }
             ],
-            "title": "Line Items"
+            "title": "Line Items",
+            "description": "What is being billed, one entry per line: `name`, `quantity` and `unit_price` as decimal strings, with optional per-line taxes and discounts. Send prices only \u2014 every total is computed from these. Sending this replaces every line."
           },
           "discounts": {
             "anyOf": [
@@ -12725,7 +12988,8 @@
                 "type": "null"
               }
             ],
-            "title": "Discounts"
+            "title": "Discounts",
+            "description": "Discounts on the whole document, each `percentage` or a `fixed` amount. They reduce the taxable value, spread across the lines in proportion, before tax. A discount on one line goes on that line item instead."
           },
           "shipping": {
             "anyOf": [
@@ -12735,7 +12999,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "A shipping charge, added after discounts and tax; set `taxable` if tax applies to it."
           },
           "notes": {
             "anyOf": [
@@ -12749,7 +13014,8 @@
                 "type": "null"
               }
             ],
-            "title": "Notes"
+            "title": "Notes",
+            "description": "Free-text notes printed on the document, such as a thank-you."
           },
           "terms": {
             "anyOf": [
@@ -12763,7 +13029,8 @@
                 "type": "null"
               }
             ],
-            "title": "Terms"
+            "title": "Terms",
+            "description": "Terms printed on the document, such as payment terms."
           },
           "custom_fields": {
             "anyOf": [
@@ -12777,7 +13044,8 @@
                 "type": "null"
               }
             ],
-            "title": "Custom Fields"
+            "title": "Custom Fields",
+            "description": "Extra labelled values printed on the document, such as a PO number."
           },
           "payment": {
             "anyOf": [
@@ -12787,7 +13055,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "How to pay: a bank account, a payment link, accepted methods and instructions, printed on the document. A bank account here overrides the business profile's."
           },
           "branding": {
             "anyOf": [
@@ -12797,7 +13066,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Logo, colours, font and header or footer text for this document. Overrides a saved branding profile."
           }
         },
         "type": "object",
@@ -12865,6 +13135,7 @@
           "template_id": {
             "type": "string",
             "title": "Template Id",
+            "description": "Which design to print with: a built-in template such as `tpl_modern` or `tpl_classic`, or the `id` of a custom template.",
             "default": "tpl_modern"
           },
           "template_version": {
@@ -12886,6 +13157,7 @@
           "page_size": {
             "type": "string",
             "title": "Page Size",
+            "description": "`LETTER` or `A4`.",
             "default": "LETTER"
           },
           "expires_in": {
@@ -12929,16 +13201,20 @@
               "delivery_note"
             ],
             "title": "Document Type",
+            "description": "Which kind of document: `invoice`, `credit_note`, `debit_note`, `quote`, `receipt`, `proforma`, `purchase_order` or `delivery_note`. Types differ in title and labels, not in the shape of `data`.",
             "default": "invoice"
           },
           "data": {
-            "$ref": "#/components/schemas/DocumentInvoiceDataInput"
+            "$ref": "#/components/schemas/DocumentInvoiceDataInput",
+            "description": "The whole document inline: `invoice_number`, `issue_date`, `currency`, the `seller` and `buyer`, and `line_items`, plus optional taxes, discounts, shipping, notes and payment details. Send prices and quantities only; every total is computed from them."
           },
           "template": {
-            "$ref": "#/components/schemas/DocumentTemplateRef"
+            "$ref": "#/components/schemas/DocumentTemplateRef",
+            "description": "The design to print with, by template `id`."
           },
           "output": {
-            "$ref": "#/components/schemas/DocumentOutputOptions"
+            "$ref": "#/components/schemas/DocumentOutputOptions",
+            "description": "How the result comes back: `format`, `delivery`, `mode` and how long the download link lasts. All optional."
           }
         },
         "type": "object",
@@ -13003,7 +13279,11 @@
         "properties": {
           "id": {
             "type": "string",
-            "title": "Id"
+            "title": "Id",
+            "description": "Which design to print with: a built-in template such as `tpl_modern` or `tpl_classic`, or the `id` of a custom template.",
+            "examples": [
+              "tpl_modern"
+            ]
           },
           "version": {
             "anyOf": [
@@ -13114,10 +13394,12 @@
               "delivery_note"
             ],
             "title": "Document Type",
+            "description": "Which kind of document: `invoice`, `credit_note`, `debit_note`, `quote`, `receipt`, `proforma`, `purchase_order` or `delivery_note`. Types differ in title and labels, not in the shape of `data`.",
             "default": "invoice"
           },
           "data": {
-            "$ref": "#/components/schemas/DocumentInvoiceDataInput"
+            "$ref": "#/components/schemas/DocumentInvoiceDataInput",
+            "description": "The whole document inline: `invoice_number`, `issue_date`, `currency`, the `seller` and `buyer`, and `line_items`, plus optional taxes, discounts, shipping, notes and payment details. Send prices and quantities only; every total is computed from them."
           }
         },
         "type": "object",
@@ -15379,11 +15661,13 @@
         "properties": {
           "business_profile_id": {
             "type": "string",
-            "title": "Business Profile Id"
+            "title": "Business Profile Id",
+            "description": "The `id` of the business profile each invoice is issued as (starts `biz_`)."
           },
           "customer_id": {
             "type": "string",
-            "title": "Customer Id"
+            "title": "Customer Id",
+            "description": "The `id` of the stored customer each invoice bills (starts `cus_`)."
           },
           "frequency": {
             "type": "string",

@@ -39,14 +39,15 @@ export function callToolFor(op: Operation): string {
 
 /**
  * The hints a client uses to decide what it may run without asking. The
- * directory requires a title and the applicable hint on every tool; anything
- * not read-only creates, changes, deletes or sends, so it is destructive.
+ * directory requires a title and the applicable hint on every tool. A write is
+ * destructive — it may delete or overwrite — unless the manifest lists it as
+ * additive (it only creates something new). Same rule as app/mcp/server.py.
  */
-export function annotations(title: string, readOnly: boolean) {
+export function annotations(title: string, readOnly: boolean, additive: boolean = false) {
   return {
     title,
     readOnlyHint: readOnly,
-    destructiveHint: !readOnly,
+    destructiveHint: !readOnly && !additive,
     openWorldHint: false,
   };
 }

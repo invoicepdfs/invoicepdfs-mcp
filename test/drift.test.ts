@@ -19,6 +19,7 @@ import { fileURLToPath } from "node:url";
 
 import { BY_ID, OPERATIONS, specPath } from "../src/operations.ts";
 import {
+  ADDITIVE,
   PROMOTED,
   PROMOTED_IDS,
   READ_ONLY_POST,
@@ -318,6 +319,24 @@ test("the version advertised over MCP is the package's", () => {
   );
 });
 
+
+test("every additive operation is a real write that only creates", () => {
+  // destructiveHint false is a promise that nothing existing is deleted or
+  // overwritten. Only a POST can keep it; a PATCH, PUT or DELETE cannot.
+  for (const id of ADDITIVE) {
+    const op = BY_ID[id];
+    assert.ok(op, `additive names "${id}", which is not in openapi.json`);
+    assert.equal(op.method.toLowerCase(), "post", `${id} is not a POST`);
+    assert.ok(!isReadOnly(op), `${id} is read-only already`);
+    assert.ok(!TRANSITION_OPERATIONS[id], `${id} is a lifecycle step, which changes state`);
+  }
+  const hints = Object.fromEntries(buildTools().map((t) => [t.name, t.annotations!]));
+  assert.equal(hints.customer_create.destructiveHint, false);
+  assert.equal(hints.document_duplicate.destructiveHint, false);
+  assert.equal(hints.customer_update.destructiveHint, true);
+  assert.equal(hints.document_send.destructiveHint, true);
+  assert.equal(hints.document_transition.destructiveHint, true);
+});
 
 test("every read-only POST the manifest names is a real POST operation", () => {
   // A renamed handler would otherwise silently turn a pure computation back

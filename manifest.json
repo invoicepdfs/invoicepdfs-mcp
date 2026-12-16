@@ -16,6 +16,16 @@
     "render_document_xml",
     "preview_sequence"
   ],
+  "$additiveComment": "Writes that only add: each creates something new and leaves everything that already exists as it was. The MCP spec's destructiveHint means 'may delete or overwrite', so these carry destructiveHint false; they are still not read-only, so a client still knows they write. Updates, deletes, sends and lifecycle transitions stay destructive. Until 0.1.7 every write was marked destructive, which told a client that creating a customer was as dangerous as deleting one.",
+  "additive": [
+    "render_document",
+    "create_document_render",
+    "create_document",
+    "duplicate_document",
+    "create_customer",
+    "create_business_profile",
+    "create_recurring_invoice"
+  ],
   "promoted": [
     {
       "name": "document_render",

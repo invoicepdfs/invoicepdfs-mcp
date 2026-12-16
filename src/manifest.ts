@@ -47,6 +47,7 @@ interface Manifest {
   promoted: PromotedTool[];
   transitions: Record<string, Omit<TransitionTool, "name">>;
   readOnlyPost: string[];
+  additive: string[];
 }
 
 /**
@@ -79,6 +80,9 @@ export const PROMOTED_IDS: string[] = PROMOTED.map((t) => t.operationId);
  * in the JSON, which the hosted server reads too.
  */
 export const READ_ONLY_POST: ReadonlySet<string> = new Set(manifest.readOnlyPost);
+
+/** Writes that only create something new; see `$additiveComment` in the JSON. */
+export const ADDITIVE: ReadonlySet<string> = new Set(manifest.additive);
 
 /** Every transition tool, in manifest order. */
 export const TRANSITION_TOOLS: TransitionTool[] = Object.entries(
