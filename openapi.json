@@ -5295,7 +5295,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvoicesListResponse"
+                  "$ref": "#/components/schemas/DocumentsListResponse"
                 }
               }
             }
@@ -14399,118 +14399,6 @@
         ],
         "title": "InvoiceNoteInput"
       },
-      "InvoiceOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "status": {
-            "$ref": "#/components/schemas/DocumentStatus"
-          },
-          "invoice_number": {
-            "type": "string",
-            "title": "Invoice Number"
-          },
-          "document_type": {
-            "type": "string",
-            "enum": [
-              "invoice",
-              "credit_note",
-              "debit_note",
-              "quote",
-              "receipt",
-              "proforma",
-              "purchase_order",
-              "delivery_note"
-            ],
-            "title": "Document Type"
-          },
-          "issue_date": {
-            "type": "string",
-            "format": "date",
-            "title": "Issue Date"
-          },
-          "due_date": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Due Date"
-          },
-          "currency": {
-            "type": "string",
-            "title": "Currency"
-          },
-          "locale": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Locale"
-          },
-          "business_profile_id": {
-            "type": "string",
-            "title": "Business Profile Id"
-          },
-          "customer_id": {
-            "type": "string",
-            "title": "Customer Id"
-          },
-          "invoice": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Invoice"
-          },
-          "totals": {
-            "$ref": "#/components/schemas/InvoiceTotalsOut"
-          },
-          "created_at": {
-            "type": "string",
-            "title": "Created At"
-          },
-          "updated_at": {
-            "type": "string",
-            "title": "Updated At"
-          },
-          "finalized_at": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Finalized At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "status",
-          "invoice_number",
-          "document_type",
-          "issue_date",
-          "currency",
-          "business_profile_id",
-          "customer_id",
-          "invoice",
-          "totals",
-          "created_at",
-          "updated_at"
-        ],
-        "title": "InvoiceOut"
-      },
       "InvoicePaymentInput": {
         "properties": {
           "bank_account": {
@@ -14679,25 +14567,6 @@
           "total"
         ],
         "title": "InvoiceTotalsOut"
-      },
-      "InvoicesListResponse": {
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/InvoiceOut"
-            },
-            "type": "array",
-            "title": "Data"
-          },
-          "pagination": {
-            "$ref": "#/components/schemas/CursorPagination"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "title": "InvoicesListResponse"
       },
       "JobOut": {
         "properties": {
