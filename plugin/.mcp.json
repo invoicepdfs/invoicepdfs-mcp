@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "invoicepdfs": {
+      "type": "http",
+      "url": "https://invoicepdfs.com/mcp"
+    }
+  }
+}

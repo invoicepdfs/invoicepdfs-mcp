@@ -1,0 +1,24 @@
+{
+  "name": "invoicepdfs",
+  "displayName": "InvoicePDFs",
+  "version": "0.1.0",
+  "description": "Invoices, quotes, receipts, purchase orders and other commercial documents as PDFs and e-invoices, with totals computed in Decimal by the server rather than by the model.",
+  "author": {
+    "name": "InvoicePDFs",
+    "email": "support@invoicepdfs.com",
+    "url": "https://invoicepdfs.com"
+  },
+  "homepage": "https://invoicepdfs.com/docs/guides/mcp/",
+  "repository": "https://github.com/invoicepdfs/invoicepdfs-mcp",
+  "license": "MIT",
+  "keywords": [
+    "invoice",
+    "pdf",
+    "e-invoicing",
+    "peppol",
+    "factur-x",
+    "billing"
+  ],
+  "icon": ".claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://invoicepdfs.com/privacy"
+}

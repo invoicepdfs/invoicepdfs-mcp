@@ -54,13 +54,15 @@ export function findDescription(): string {
 }
 
 export const CALL_READ_DESCRIPTION: string =
-  "Run an API operation that only reads — list, get, calculate, validate, preview — " +
+  "Run an InvoicePDFs API operation (https://invoicepdfs.com/api/v1/docs) that only " +
+  "reads — list, get, calculate, validate, preview — " +
   `by its id. Get the id and its input schema from \`${FIND_TOOL}\` first. Operations ` +
   "that create, change, delete or send are refused here; run those with " +
   `\`${CALL_WRITE_TOOL}\`.`;
 
 export const CALL_WRITE_DESCRIPTION: string =
-  "Run an API operation that creates, changes, deletes or sends something, by its " +
+  "Run an InvoicePDFs API operation (https://invoicepdfs.com/api/v1/docs) that " +
+  "creates, changes, deletes or sends something, by its " +
   `id. Get the id and its input schema from \`${FIND_TOOL}\` first. Read-only ` +
   `operations are refused here; run those with \`${CALL_READ_TOOL}\`.`;
 

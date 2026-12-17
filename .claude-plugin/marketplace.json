@@ -1,0 +1,17 @@
+{
+  "name": "invoicepdfs",
+  "owner": {
+    "name": "InvoicePDFs",
+    "email": "support@invoicepdfs.com"
+  },
+  "metadata": {
+    "description": "The InvoicePDFs plugin for Claude: commercial documents as PDFs and e-invoices."
+  },
+  "plugins": [
+    {
+      "name": "invoicepdfs",
+      "source": "./plugin",
+      "description": "Invoices, quotes, receipts, purchase orders and other commercial documents as PDFs and e-invoices, with totals computed in Decimal by the server rather than by the model."
+    }
+  ]
+}
