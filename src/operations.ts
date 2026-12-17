@@ -159,6 +159,27 @@ export function buildOperations(spec: Json): Operation[] {
         for (const name of bodySchema?.required ?? []) required.push(name);
       }
 
+      // A parameter that is only a `$ref` reads as untyped to a client looking
+      // at the top level, and the Claude directory review flags it. Put the
+      // referenced schema's type beside the `$ref` (2020-12 allows siblings),
+      // and do the same for each `$ref` branch of a union.
+      const withRefType = (schema: Json): Json => {
+        if (!schema || typeof schema !== "object" || "type" in schema) return schema;
+        for (const union of ["anyOf", "oneOf"]) {
+          if (Array.isArray(schema[union])) {
+            return { ...schema, [union]: schema[union].map(withRefType) };
+          }
+        }
+        if (typeof schema.$ref !== "string") return schema;
+        const target: Json = schemas[schema.$ref.split("/").pop() as string] ?? {};
+        const kind: string | undefined =
+          target.type ?? ("properties" in target ? "object" : undefined);
+        return kind ? { type: kind, ...schema } : schema;
+      };
+      for (const name of Object.keys(properties)) {
+        properties[name] = withRefType(properties[name]);
+      }
+
       const refs = new Set<string>();
       collectRefs(properties, refs, schemas);
       const defs: Json = {};

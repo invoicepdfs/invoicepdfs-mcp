@@ -368,3 +368,22 @@ test("find_operation tells the model which tool runs each match", () => {
     assert.equal(match.runWith, callToolFor(BY_ID[match.operation]), match.operation);
   }
 });
+
+test("every tool parameter states its type", () => {
+  // The Claude directory review reads each parameter's top level and flags one
+  // with no `type`, which a bare `$ref` is. A union counts when every branch is
+  // typed, because that is how the review reads it.
+  const typed = (schema: any): boolean => {
+    if (schema && typeof schema === "object" && "type" in schema) return true;
+    const branches: unknown[] = schema?.anyOf ?? schema?.oneOf ?? [];
+    return branches.length > 0 && branches.every(typed);
+  };
+  const untyped: string[] = [];
+  for (const tool of buildTools()) {
+    const properties = (tool.inputSchema.properties ?? {}) as Record<string, unknown>;
+    for (const [name, schema] of Object.entries(properties)) {
+      if (!typed(schema)) untyped.push(`${tool.name}.${name}`);
+    }
+  }
+  assert.deepEqual(untyped, [], `tool parameters with no type: ${untyped.join(", ")}`);
+});
