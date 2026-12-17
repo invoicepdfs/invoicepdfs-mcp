@@ -7034,7 +7034,7 @@
             }
           }
         },
-        "x-visibility": "public"
+        "x-visibility": "internal"
       },
       "post": {
         "tags": [
@@ -7099,7 +7099,7 @@
             }
           }
         },
-        "x-visibility": "public"
+        "x-visibility": "internal"
       }
     },
     "/api/v1/workspaces/{workspace_id}": {
@@ -7149,7 +7149,7 @@
             }
           }
         },
-        "x-visibility": "public"
+        "x-visibility": "internal"
       },
       "patch": {
         "tags": [
@@ -7224,7 +7224,7 @@
             }
           }
         },
-        "x-visibility": "public"
+        "x-visibility": "internal"
       },
       "delete": {
         "tags": [
@@ -7272,7 +7272,7 @@
             }
           }
         },
-        "x-visibility": "public"
+        "x-visibility": "internal"
       }
     },
     "/api/v1/workspaces/{workspace_id}/members": {
@@ -7322,7 +7322,7 @@
             }
           }
         },
-        "x-visibility": "public"
+        "x-visibility": "internal"
       },
       "post": {
         "tags": [
@@ -7397,7 +7397,7 @@
             }
           }
         },
-        "x-visibility": "public"
+        "x-visibility": "internal"
       }
     },
     "/api/v1/workspaces/{workspace_id}/members/{member_id}": {
@@ -7467,7 +7467,7 @@
             }
           }
         },
-        "x-visibility": "public"
+        "x-visibility": "internal"
       },
       "delete": {
         "tags": [
@@ -7525,7 +7525,7 @@
             }
           }
         },
-        "x-visibility": "public"
+        "x-visibility": "internal"
       }
     },
     "/api/v1/webhook-endpoints": {
@@ -8095,7 +8095,7 @@
             "HTTPBearer": []
           }
         ],
-        "x-visibility": "public"
+        "x-visibility": "internal"
       }
     },
     "/api/v1/billing/plans": {
@@ -8123,7 +8123,7 @@
             "HTTPBearer": []
           }
         ],
-        "x-visibility": "public"
+        "x-visibility": "internal"
       }
     },
     "/api/v1/billing/overage": {
@@ -8171,7 +8171,7 @@
             "HTTPBearer": []
           }
         ],
-        "x-visibility": "public"
+        "x-visibility": "internal"
       }
     },
     "/api/v1/billing/checkout-session": {
@@ -8219,7 +8219,7 @@
             "HTTPBearer": []
           }
         ],
-        "x-visibility": "public"
+        "x-visibility": "internal"
       }
     },
     "/api/v1/billing/portal-session": {
@@ -8247,7 +8247,7 @@
             "HTTPBearer": []
           }
         ],
-        "x-visibility": "public"
+        "x-visibility": "internal"
       }
     },
     "/api/v1/audit-events": {
@@ -17820,7 +17820,9 @@
   },
   "x-internal-tags": [
     "auth",
+    "billing",
     "jobs",
-    "logs"
+    "logs",
+    "workspaces"
   ]
 }
