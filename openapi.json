@@ -2444,7 +2444,7 @@
           "documents"
         ],
         "summary": "Create Document Render",
-        "description": "Render a stored document to a PDF, and return a link to download it.\n\nUse it for a document that lives here (created with `create_document`); to\nrender one you hold yourself, without storing it, use `render_document`. A\nrender is also what `send_document` attaches. Each call produces a new PDF\nand counts one render against the monthly quota; at the limit it is refused\nwith 429 `quota_exceeded`. `format: facturx_pdf` makes a Factur-X / ZUGFeRD\ninvoice, which must pass the e-invoicing rules first.\n\nReturns `data`, the render: its `id`, `status`, `download_url` \u2014 signed, so\nit needs no API key \u2014 and `expires_at`, after which the link stops working\n(`expires_in`, default one hour). An unknown document id is a 404.",
+        "description": "Render a stored document to a PDF, and return a link to download it.\n\nUse it for a document that lives here (created with `create_document`); to\nrender one you hold yourself, without saving it here, use `render_document`. A\nrender is also what `send_document` attaches. Each call produces a new PDF\nand counts one render against the monthly quota; at the limit it is refused\nwith 429 `quota_exceeded`. `format: facturx_pdf` makes a Factur-X / ZUGFeRD\ninvoice, which must pass the e-invoicing rules first.\n\nReturns `data`, the render: its `id`, `status`, `download_url` \u2014 signed, so\nit needs no API key \u2014 and `expires_at`, after which the link stops working\n(`expires_in`, default one hour). An unknown document id is a 404.",
         "operationId": "create_document_render",
         "security": [
           {
@@ -2661,7 +2661,7 @@
           "documents"
         ],
         "summary": "Validate Document",
-        "description": "Check that a document body is well-formed, without pricing, storing or rendering it.\n\nUse it to test a payload before `render_document` \u2014 it is the cheapest of\nthe three stateless operations and costs no render. It checks structure and\narithmetic inputs: required fields, decimal strings, non-negative\nquantities. It does not check e-invoicing rules; use `validate_compliance`\nfor those. For the totals, use `calculate_document`.\n\nReturns `data: {\"valid\": true}` when the body is well-formed. When it is\nnot, the answer is a 422 error naming the field and what is wrong with it.",
+        "description": "Check that a document body is well-formed, without pricing, saving or rendering it.\n\nUse it to test a payload before `render_document` \u2014 it is the cheapest of\nthe three stateless operations and costs no render. It checks structure and\narithmetic inputs: required fields, decimal strings, non-negative\nquantities. It does not check e-invoicing rules; use `validate_compliance`\nfor those. For the totals, use `calculate_document`.\n\nReturns `data: {\"valid\": true}` when the body is well-formed. When it is\nnot, the answer is a 422 error naming the field and what is wrong with it.",
         "operationId": "validate_document",
         "requestBody": {
           "content": {
@@ -2709,7 +2709,7 @@
           "documents"
         ],
         "summary": "Calculate Document",
-        "description": "Compute a document's totals without storing or rendering it.\n\nUse it to show or check a figure before committing to a document \u2014 a\ncheckout total, or a sanity check of tax and discounts. It costs no render\nand stores nothing. Takes the same body as `render_document`, minus the\ntemplate and output options.\n\nReturns `data.calculation`: `subtotal`, `discount_total`,\n`document_discount_total`, `tax_total`, `shipping_total` and `total`, each\nwith its currency \u2014 the same figures a render prints. Invalid input is a 422\nnaming the field.",
+        "description": "Compute a document's totals without saving or rendering it.\n\nUse it to show or check a figure before committing to a document \u2014 a\ncheckout total, or a sanity check of tax and discounts. It costs no render\nand creates no document. Like every API call, the request and response are kept in\nyour account's API log. Takes the same body as `render_document`, minus the\ntemplate and output options.\n\nReturns `data.calculation`: `subtotal`, `discount_total`,\n`document_discount_total`, `tax_total`, `shipping_total` and `total`, each\nwith its currency \u2014 the same figures a render prints. Invalid input is a 422\nnaming the field.",
         "operationId": "calculate_document",
         "requestBody": {
           "content": {
@@ -2757,7 +2757,7 @@
           "documents"
         ],
         "summary": "Render Document",
-        "description": "Render a document supplied inline to a PDF, storing nothing but the PDF.\n\nUse it when you hold the document yourself: pass the whole document \u2014 seller,\nbuyer, line items \u2014 in `data` and the design in `template`, with no\ncustomer, business profile or stored document needed. To render a document\nstored here, use `create_document_render`. Each call counts one render\nagainst the monthly quota; at the limit it is refused with 429\n`quota_exceeded`. Check a body first with `validate_document` or\n`calculate_document`, which cost nothing.\n\nReturns JSON with the render's `id`, `status`, `download_url` \u2014 signed, so\nit needs no API key \u2014 and `expires_at`. Ask for the PDF bytes instead with\n`output.delivery: \"binary\"` or `Accept: application/pdf`. Invalid input is a\n422 naming the field.",
+        "description": "Render a document supplied inline to a PDF, without saving the document.\n\nUse it when you hold the document yourself: pass the whole document \u2014 seller,\nbuyer, line items \u2014 in `data` and the design in `template`, with no\ncustomer, business profile or stored document needed. To render a document\nstored here, use `create_document_render`. Each call counts one render\nagainst the monthly quota; at the limit it is refused with 429\n`quota_exceeded`. Check a body first with `validate_document` or\n`calculate_document`, which cost nothing.\n\nReturns JSON with the render's `id`, `status`, `download_url` \u2014 signed, so\nit needs no API key \u2014 and `expires_at`. Ask for the PDF bytes instead with\n`output.delivery: \"binary\"` or `Accept: application/pdf`. Invalid input is a\n422 naming the field.",
         "operationId": "render_document",
         "security": [
           {
@@ -2840,7 +2840,7 @@
           "compliance"
         ],
         "summary": "Validate Compliance",
-        "description": "Check a document against an e-invoicing ruleset, without rendering or storing it.\n\nUse it before sending an e-invoice \u2014 Peppol, XRechnung, Factur-X \u2014 and\nbefore `render_document` with `format: facturx_pdf`, which refuses a\ndocument that fails. It costs no render and stores nothing, so check every\ndocument. Takes the same body as `render_document_xml`, which produces the\nXML once this passes. For structure only, `validate_document` is cheaper.\n\nTwo tiers run. The mandatory-field check names a field of the request to\nchange; Schematron then serializes the document and runs the published\nrules at the version in `ruleset_version` \u2014 the artefacts an access point\nruns \u2014 so a finding quotes the rule id a rejection notice would quote.\n\nReturns `data`: `valid` (nothing fatal found), `fully_checked` (every\nruleset ran), `rulesets` (what ran), `in_scope`, and `violations`, each with\n`rule`, `path`, `message`, `severity` and `ruleset`; warnings do not make a\ndocument invalid. An unknown `profile` is a 422 listing the valid ones, as is\na body whose arithmetic is invalid.",
+        "description": "Check a document against an e-invoicing ruleset, without rendering it or saving a document.\n\nUse it before sending an e-invoice \u2014 Peppol, XRechnung, Factur-X \u2014 and\nbefore `render_document` with `format: facturx_pdf`, which refuses a\ndocument that fails. It costs no render and creates no document, so check\nevery document. Like every API call, the request and response are kept in\nyour account's API log. Takes the same body as `render_document_xml`, which produces the\nXML once this passes. For structure only, `validate_document` is cheaper.\n\nTwo tiers run. The mandatory-field check names a field of the request to\nchange; Schematron then serializes the document and runs the published\nrules at the version in `ruleset_version` \u2014 the artefacts an access point\nruns \u2014 so a finding quotes the rule id a rejection notice would quote.\n\nReturns `data`: `valid` (nothing fatal found), `fully_checked` (every\nruleset ran), `rulesets` (what ran), `in_scope`, and `violations`, each with\n`rule`, `path`, `message`, `severity` and `ruleset`; warnings do not make a\ndocument invalid. An unknown `profile` is a 422 listing the valid ones, as is\na body whose arithmetic is invalid.",
         "operationId": "validate_compliance",
         "requestBody": {
           "content": {
@@ -2888,7 +2888,7 @@
           "compliance"
         ],
         "summary": "Render Document Xml",
-        "description": "Produce the e-invoicing XML for a document supplied inline, storing nothing.\n\nUse it to get the file to send through a Peppol access point or to a\nGerman public buyer. Takes the same body as `validate_compliance`, and the\npairing is the point: check there first, then take the XML once it passes.\nNothing here checks the ruleset \u2014 a document missing mandatory fields\nserializes to XML missing those elements, so this does not tell you the\nfile will be accepted. For a document stored here, use\n`download_document_xml`.\n\nThe syntax follows from `profile` \u2014 UBL for Peppol BIS and `xrechnung_ubl`,\nCII for Factur-X and `xrechnung_cii` \u2014 so it is not a separate input.\n\nReturns the XML itself (`application/xml`), named after the document\nnumber and profile. A 422 explains a refusal: an unknown `profile`, a\n`document_type` with no e-invoice form (invoices and credit notes have\none), a document that states no `tax_scheme`, or invalid arithmetic.",
+        "description": "Produce the e-invoicing XML for a document supplied inline, without saving a document.\n\nUse it to get the file to send through a Peppol access point or to a\nGerman public buyer. Takes the same body as `validate_compliance`, and the\npairing is the point: check there first, then take the XML once it passes.\nNothing here checks the ruleset \u2014 a document missing mandatory fields\nserializes to XML missing those elements, so this does not tell you the\nfile will be accepted. For a document stored here, use\n`download_document_xml`.\n\nThe syntax follows from `profile` \u2014 UBL for Peppol BIS and `xrechnung_ubl`,\nCII for Factur-X and `xrechnung_cii` \u2014 so it is not a separate input.\n\nReturns the XML itself (`application/xml`), named after the document\nnumber and profile. A 422 explains a refusal: an unknown `profile`, a\n`document_type` with no e-invoice form (invoices and credit notes have\none), a document that states no `tax_scheme`, or invalid arithmetic.",
         "operationId": "render_document_xml",
         "requestBody": {
           "content": {
@@ -12238,7 +12238,7 @@
               }
             ],
             "title": "Preceding Invoice Number",
-            "description": "BT-25. The number of the invoice a credit note corrects. Supplied directly here because this path stores nothing to look it up in.",
+            "description": "BT-25. The number of the invoice a credit note corrects. Supplied directly here because this path has no saved invoice to look it up in.",
             "examples": [
               "INV-2026-001"
             ]

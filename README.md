@@ -30,23 +30,28 @@ host if you are pointing at a local server.
 
 **An API key is not scoped.** Any key you give this server can do anything your
 account can, including deleting data. That is a property of the key, not of this
-server — there is no narrower credential to hand it. Your MCP client will still
-ask before each tool call.
+server — there is no narrower credential to hand it. Whether your MCP client asks
+you before a call depends on the client and how you set it up.
 
 ## What it offers
 
-Thirty-one tools. Twenty-seven name a common operation outright —
+Twenty-eight tools. Twenty-three name a common operation outright —
 `document_render`, `document_create`, `compliance_check`, `customer_list` and so
 on — `document_transition` covers the seven-state document lifecycle through one
-`to` argument, and three reach everything else:
+`to` argument, `recurring_transition` pauses, resumes or cancels a recurring
+schedule, and three reach everything else:
 
 - **`find_operation`** — search all 161 operations by what they do and get the
   full input schema of each match, including which tool runs it.
 - **`call_operation`** — run one that only reads (list, get, calculate, validate).
 - **`call_write_operation`** — run one that creates, changes, deletes or sends.
 
-Every tool carries a title and is marked read-only or destructive, so your
-client can let reads through and still ask before anything that changes data.
+Each tool carries a title and one of three marks: **read-only** (lists, gets,
+calculations, checks), **destructive** (anything that changes or deletes
+something that exists, or sends an email), or neither, for a tool that only adds
+something new (a customer, a document, a schedule, a render). Your client can
+use the marks to decide what to let through; whether it asks you before a call
+is the client's setting, not this server's.
 
 The whole API is reachable; only the common path is listed up front. Every
 client caps the tool list (Cursor around 40, Junie 100, Copilot 128), so a

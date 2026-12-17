@@ -75,8 +75,8 @@ export const PROMOTED: PromotedTool[] = manifest.promoted;
 export const PROMOTED_IDS: string[] = PROMOTED.map((t) => t.operationId);
 
 /**
- * POST operations that compute and answer without storing, metering or
- * consuming anything. Every GET is read-only already; see `$readOnlyComment`
+ * POST operations that compute and answer without creating anything in the
+ * account or using a render (like every call, they still reach the API log). Every GET is read-only already; see `$readOnlyComment`
  * in the JSON, which the hosted server reads too.
  */
 export const READ_ONLY_POST: ReadonlySet<string> = new Set(manifest.readOnlyPost);
