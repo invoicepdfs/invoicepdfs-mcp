@@ -2394,7 +2394,7 @@
           "documents"
         ],
         "summary": "Restore Document",
-        "description": "Bring an archived document back to `finalized`.",
+        "description": "Bring an archived document back to the status it was archived from.\n\nA voided document comes back `void` and a paid one `paid`: archiving files a\ndocument away, it does not change what happened to it.",
         "operationId": "restore_document",
         "security": [
           {
