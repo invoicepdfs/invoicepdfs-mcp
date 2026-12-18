@@ -11558,8 +11558,9 @@
               "type": "string"
             },
             "type": "array",
+            "minItems": 1,
             "title": "To",
-            "description": "Recipient email addresses. Not taken from the customer record, so pass the customer's email here.",
+            "description": "Recipient email addresses. Not taken from the customer record, so pass the customer's email here. `to`, `cc` and `bcc` together hold at most 10 addresses.",
             "examples": [
               [
                 "client@example.com"
@@ -11591,14 +11592,15 @@
           "subject": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 200
               },
               {
                 "type": "null"
               }
             ],
             "title": "Subject",
-            "description": "Subject line. Defaults to the document's type and number.",
+            "description": "Subject line, one line. Defaults to the document's type and number.",
             "examples": [
               "Invoice INV-2026-001"
             ]
@@ -11606,7 +11608,8 @@
           "message": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 5000
               },
               {
                 "type": "null"
