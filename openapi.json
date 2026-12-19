@@ -685,7 +685,7 @@
           "business-profiles"
         ],
         "summary": "List Business Profiles",
-        "description": "List the identities you issue documents as \u2014 the seller side \u2014 newest first.\n\nUse it to find the `business_profile_id` that creating a document or a\nrecurring schedule needs; create one with `create_business_profile` if the\nlist is empty. One profile per entity you bill from: two trading names or two\ntax registrations need two. How documents look is a branding profile, not\nthis.\n\nReturns `data`, a page of full profiles (legal name, tax id, address, bank\naccount, electronic address), and `pagination`; while `pagination.has_more`\nis true, pass `pagination.next_cursor` as `cursor` for the next page.",
+        "description": "List the identities you issue documents as \u2014 the seller side \u2014 newest first.\n\nUse it to find the `business_profile_id` that creating a document or a\nrecurring schedule needs; create one with `create_business_profile` if the\nlist is empty, and `search` by name to find a particular one. One profile\nper entity you bill from: two trading names or two tax registrations need\ntwo. How documents look is a branding profile, not this.\n\nReturns `data`, a page of full profiles (legal name, tax id, address, bank\naccount, electronic address), and `pagination`; while `pagination.has_more`\nis true, pass `pagination.next_cursor` as `cursor` for the next page.",
         "operationId": "list_business_profiles",
         "security": [
           {
@@ -722,6 +722,25 @@
               "title": "Cursor"
             },
             "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only profiles whose name, legal name, email or tax id contains this text, ignoring case. Use it to check whether a profile exists before creating one. Omit it to list every profile.",
+              "title": "Search"
+            },
+            "description": "Only profiles whose name, legal name, email or tax id contains this text, ignoring case. Use it to check whether a profile exists before creating one. Omit it to list every profile."
           }
         ],
         "responses": {
@@ -1391,7 +1410,7 @@
           "customers"
         ],
         "summary": "List Customers",
-        "description": "List the people and companies you bill, newest first.\n\nUse it to find a customer's `id` before creating a document or schedule for\nthem, or to check whether a customer already exists before creating one. For\na single customer whose id you know, `get_customer` is cheaper.\n\nReturns `data`, a page of full customer records \u2014 the same shape\n`get_customer` returns \u2014 and `pagination`; while `pagination.has_more` is\ntrue, pass `pagination.next_cursor` as `cursor` for the next page.",
+        "description": "List the people and companies you bill, newest first.\n\nUse it to find a customer's `id` before creating a document or schedule for\nthem, or to check whether a customer already exists before creating one \u2014\npass `search` with their name or email rather than paging through them all.\nFor a single customer whose id you know, `get_customer` is cheaper.\n\nReturns `data`, a page of full customer records \u2014 the same shape\n`get_customer` returns \u2014 and `pagination`; while `pagination.has_more` is\ntrue, pass `pagination.next_cursor` as `cursor` for the next page.",
         "operationId": "list_customers",
         "security": [
           {
@@ -1428,6 +1447,25 @@
               "title": "Cursor"
             },
             "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only customers whose name, contact name, email or tax id contains this text, ignoring case \u2014 `acme` finds `Acme Corp` and `billing@acme.com`. Use it to check whether a customer exists before creating one. Omit it to list every customer.",
+              "title": "Search"
+            },
+            "description": "Only customers whose name, contact name, email or tax id contains this text, ignoring case \u2014 `acme` finds `Acme Corp` and `billing@acme.com`. Use it to check whether a customer exists before creating one. Omit it to list every customer."
           }
         ],
         "responses": {
@@ -1811,7 +1849,7 @@
           "documents"
         ],
         "summary": "Create Document",
-        "description": "Create a stored document \u2014 an invoice, quote, credit note or other type \u2014 as a `draft`.\n\nUse it when the document should live here: be numbered, finalized, sent,\nmarked paid and listed later. It needs a `business_profile_id` (the seller)\nand a `customer_id` (the buyer), so create those first. To get a PDF for a\ndocument you keep yourself, `render_document` needs neither. To copy an\nexisting document, use `duplicate_document`.\n\nRequired: `number`, `issue_date`, `currency`, `business_profile_id`,\n`customer_id` and `line_items`. Send prices and quantities only \u2014 the totals\nare computed here and stored, so the figures read back later are the ones\nissued. A `number` already used is a 409; an unknown profile or customer is a\n404. Nothing is rendered: once it is final, finalize it with\n`finalize_document` and render with `create_document_render`. Send an\n`Idempotency-Key` to make a retry safe.\n\nReturns `data`, the stored document with its `id` and computed `totals`.",
+        "description": "Create a stored document \u2014 an invoice, quote, credit note or other type \u2014 as a `draft`.\n\nUse it when the document should live here: be numbered, finalized, sent,\nmarked paid and listed later. It needs a `business_profile_id` (the seller)\nand a `customer_id` (the buyer), so create those first. To get a PDF for a\ndocument you keep yourself, `render_document` needs neither. To copy an\nexisting document, use `duplicate_document`.\n\nRequired: `issue_date`, `currency`, `business_profile_id`, `customer_id`\nand `line_items`. Leave `number` out and the next number from your numbering\nsequence for the type is assigned (`INV-0001`, then `INV-0002`\u2026), and\nreturned on the document; send one only to use your own, and a `number`\nalready used is a 409. Send prices and quantities only \u2014 the totals are\ncomputed here and stored, so the figures read back later are the ones\nissued. An unknown profile or customer is a 404. Nothing is rendered: once\nit is final, finalize it with `finalize_document` and render with\n`create_document_render`. Send an\n`Idempotency-Key` to make a retry safe.\n\nReturns `data`, the stored document with its `id` and computed `totals`.",
         "operationId": "create_document",
         "security": [
           {
@@ -4597,7 +4635,7 @@
           "batches"
         ],
         "summary": "Get Batch",
-        "description": "A batch's status and its per-item counts.\n\nThe poll surface: `total_items`, `completed_items` and `failed_items` say how\nfar it has got without listing every item.",
+        "description": "A batch's status and its per-item counts.\n\nThe poll surface: `total_items`, `completed_items` and `failed_items` say how\nfar it has got without listing every item. Once `completed`, `download_url`\nis a signed link to the ZIP of its PDFs that needs no API key \u2014 something to\nhand to a person \u2014 valid until `expires_at`.",
         "operationId": "get_batch",
         "security": [
           {
@@ -4777,7 +4815,7 @@
           "batches"
         ],
         "summary": "Download Batch",
-        "description": "Every completed render in the batch, as a ZIP.\n\n`409` until the batch is `completed`. Items that failed are simply absent, so\ncheck `failed_items` rather than counting files.",
+        "description": "Every completed render in the batch, as a ZIP, by signature or by API key.\n\n`409` until the batch is `completed`. Items that failed are simply absent, so\ncheck `failed_items` rather than counting files. The signed `download_url`\non a completed batch reaches this without an API key; as with a render, the\nsignature is checked before the batch is looked up, so a forged link cannot\ntell a real batch id from an invented one.",
         "operationId": "download_batch",
         "security": [
           {
@@ -4794,6 +4832,24 @@
               "title": "Batch Id"
             },
             "description": "The batch's `id`, as returned when the batch was submitted."
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The signature from this batch's `download_url`. Present it and no API key is needed \u2014 that is what makes the URL a link. Omit it and the request authenticates normally.",
+              "title": "Token"
+            },
+            "description": "The signature from this batch's `download_url`. Present it and no API key is needed \u2014 that is what makes the URL a link. Omit it and the request authenticates normally."
           }
         ],
         "responses": {
@@ -6103,7 +6159,7 @@
           "numbering-sequences"
         ],
         "summary": "Consume Sequence Number",
-        "description": "Consume and return the next number, incrementing the counter.",
+        "description": "Consume and return the next number, incrementing the counter.\n\nThe sequence row is locked while the number is taken, so concurrent calls\neach get a different number.",
         "operationId": "consume_sequence_number",
         "security": [
           {
@@ -6190,6 +6246,25 @@
               "title": "Cursor"
             },
             "description": "Where the page starts: the `pagination.next_cursor` from the previous page's response. Omit it for the first page; when `pagination.has_more` is false there are no more pages."
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only tax rates whose name or jurisdiction contains this text, ignoring case \u2014 `vat` finds `UK VAT 20%`. Omit it to list every rate.",
+              "title": "Search"
+            },
+            "description": "Only tax rates whose name or jurisdiction contains this text, ignoring case \u2014 `vat` finds `UK VAT 20%`. Omit it to list every rate."
           }
         ],
         "responses": {
@@ -6684,7 +6759,7 @@
             "HTTPBearer": []
           }
         ],
-        "x-visibility": "public"
+        "x-visibility": "internal"
       }
     },
     "/api/v1/imports/{import_id}": {
@@ -6734,7 +6809,7 @@
             }
           }
         },
-        "x-visibility": "public"
+        "x-visibility": "internal"
       }
     },
     "/api/v1/imports/{import_id}/confirm": {
@@ -6784,7 +6859,7 @@
             }
           }
         },
-        "x-visibility": "public"
+        "x-visibility": "internal"
       }
     },
     "/api/v1/imports/{import_id}/cancel": {
@@ -6834,7 +6909,7 @@
             }
           }
         },
-        "x-visibility": "public"
+        "x-visibility": "internal"
       }
     },
     "/api/v1/reference/currencies": {
@@ -7679,7 +7754,7 @@
           "webhooks"
         ],
         "summary": "Create Webhook Endpoint",
-        "description": "Register a URL to receive events.\n\nThe endpoint starts active and begins receiving the events you list.\n\nThe response carries the signing secret, and is the only one that ever\nwill \u2014 store it now. Reading or listing endpoints never returns it, and\nthe only way to get another is `rotate_webhook_secret`, which stops this\none working.",
+        "description": "Register a URL to receive events.\n\nThe endpoint starts active and begins receiving the events you list.\n\nThe response carries the signing secret, and is the only one that ever\nwill \u2014 store it now. Reading or listing endpoints never returns it, and\nthe only way to get another is `rotate_webhook_secret`, which stops this\none working. Through a connector sign-in the endpoint is created but the\nsecret is withheld: `secret` is null and `secret_note` says where to get it.",
         "operationId": "create_webhook_endpoint",
         "security": [
           {
@@ -7883,7 +7958,7 @@
           "webhooks"
         ],
         "summary": "Rotate Webhook Secret",
-        "description": "Issue a new signing secret and return it.\n\nThis is the only response that contains the secret, so it is also how you\nobtain the first one after creating an endpoint. The previous secret stops\nbeing accepted immediately: signatures computed with it will not verify.",
+        "description": "Issue a new signing secret and return it.\n\nThis is the only response that contains the secret, so it is also how you\nobtain the first one after creating an endpoint. The previous secret stops\nbeing accepted immediately: signatures computed with it will not verify.\n\nRefused with 403 for a connector sign-in: it would never be shown the new\nsecret, and the old one stops working at once.",
         "operationId": "rotate_webhook_secret",
         "security": [
           {
@@ -9395,6 +9470,30 @@
               }
             ],
             "title": "Completed At"
+          },
+          "download_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Download Url",
+            "description": "Once the batch is `completed`: a signed link to a ZIP of every rendered PDF in it, which needs no API key \u2014 open it in a browser or hand it to someone. Valid until `expires_at`. Null before then, and for a batch with nothing rendered."
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At",
+            "description": "When `download_url` stops working: the earliest expiry among the batch's PDFs, so the link never outlives a file it should contain."
           }
         },
         "type": "object",
@@ -11961,9 +12060,16 @@
             "default": "invoice"
           },
           "number": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Number",
-            "description": "The document number as printed, such as `INV-2026-001`. Unique within your account: a number another document already holds is refused with 409.",
+            "description": "Leave it out and the next number is assigned from your numbering sequence for this document type \u2014 `INV-0001`, `INV-0002`\u2026 for invoices \u2014 with no gaps or duplicates, even under concurrent creates. A sequence is set up the first time one is needed, using the type's prefix; change its format under `/numbering-sequences`. Send a number only to use your own: it is printed as given and must be unique within your account, or the create is refused with 409.",
             "examples": [
               "INV-2026-001"
             ]
@@ -12213,7 +12319,6 @@
         },
         "type": "object",
         "required": [
-          "number",
           "issue_date",
           "currency",
           "business_profile_id",
@@ -15306,9 +15411,16 @@
             "type": "string",
             "enum": [
               "invoice",
-              "credit_note"
+              "credit_note",
+              "debit_note",
+              "quote",
+              "receipt",
+              "proforma",
+              "purchase_order",
+              "delivery_note"
             ],
             "title": "Document Type",
+            "description": "The document type this sequence numbers. A document created without a `number` takes its number from the oldest sequence of its type.",
             "default": "invoice"
           },
           "prefix": {
@@ -17674,8 +17786,39 @@
             "title": "Updated At"
           },
           "secret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret",
+            "description": "The endpoint's signing secret (`whsec_...`), used to verify each event's signature. Returned once, here: store it now. Null when the request came through a connector sign-in (an AI assistant connected to your account), so the secret never lands in a chat transcript \u2014 `secret_delivery` and `secret_note` then say where to get it."
+          },
+          "secret_delivery": {
             "type": "string",
-            "title": "Secret"
+            "enum": [
+              "response",
+              "dashboard",
+              "api_key"
+            ],
+            "title": "Secret Delivery",
+            "description": "Where the signing secret is: `response` \u2014 in `secret`, above; `dashboard` \u2014 withheld from a connector sign-in, and shown by rotating the secret on the dashboard's Webhooks page; `api_key` \u2014 withheld, and obtained by rotating it with an API key.",
+            "default": "response"
+          },
+          "secret_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret Note",
+            "description": "When the secret was withheld, what to do to get it. Null otherwise."
           }
         },
         "type": "object",
@@ -17818,12 +17961,55 @@
         ],
         "title": "WebhookEndpointsListResponse"
       },
+      "WebhookSecretOut": {
+        "properties": {
+          "secret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret",
+            "description": "The endpoint's signing secret (`whsec_...`), used to verify each event's signature. Returned once, here: store it now. Null when the request came through a connector sign-in (an AI assistant connected to your account), so the secret never lands in a chat transcript \u2014 `secret_delivery` and `secret_note` then say where to get it."
+          },
+          "secret_delivery": {
+            "type": "string",
+            "enum": [
+              "response",
+              "dashboard",
+              "api_key"
+            ],
+            "title": "Secret Delivery",
+            "description": "Where the signing secret is: `response` \u2014 in `secret`, above; `dashboard` \u2014 withheld from a connector sign-in, and shown by rotating the secret on the dashboard's Webhooks page; `api_key` \u2014 withheld, and obtained by rotating it with an API key.",
+            "default": "response"
+          },
+          "secret_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret Note",
+            "description": "When the secret was withheld, what to do to get it. Null otherwise."
+          }
+        },
+        "type": "object",
+        "required": [
+          "secret"
+        ],
+        "title": "WebhookSecretOut",
+        "description": "A webhook endpoint's new signing secret, from rotating it."
+      },
       "WebhookSecretResponse": {
         "properties": {
           "data": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Data"
+            "$ref": "#/components/schemas/WebhookSecretOut"
           }
         },
         "type": "object",
@@ -18062,6 +18248,7 @@
   "x-internal-tags": [
     "auth",
     "billing",
+    "imports",
     "workspaces"
   ]
 }
