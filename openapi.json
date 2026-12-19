@@ -107,7 +107,7 @@
             "HTTPBearer": []
           }
         ],
-        "x-visibility": "internal"
+        "x-visibility": "public"
       },
       "patch": {
         "tags": [
@@ -5695,7 +5695,7 @@
             }
           }
         },
-        "x-visibility": "internal"
+        "x-visibility": "public"
       }
     },
     "/api/v1/numbering-sequences": {
@@ -6409,7 +6409,7 @@
             }
           }
         },
-        "x-visibility": "internal"
+        "x-visibility": "public"
       }
     },
     "/api/v1/jobs/{job_id}": {
@@ -6459,7 +6459,7 @@
             }
           }
         },
-        "x-visibility": "internal"
+        "x-visibility": "public"
       }
     },
     "/api/v1/jobs/{job_id}/cancel": {
@@ -6468,7 +6468,7 @@
           "jobs"
         ],
         "summary": "Cancel Job",
-        "description": "Stop a job that has not finished.",
+        "description": "Stop a job that has not finished, and the work it tracks.\n\nFor a batch job this cancels the batch: items not yet started are cancelled,\nand an item already rendering completes. `409` once the job has finished.",
         "operationId": "cancel_job",
         "security": [
           {
@@ -6509,7 +6509,7 @@
             }
           }
         },
-        "x-visibility": "internal"
+        "x-visibility": "public"
       }
     },
     "/api/v1/jobs/{job_id}/retry": {
@@ -6518,7 +6518,7 @@
           "jobs"
         ],
         "summary": "Retry Job",
-        "description": "Return a `failed` or `cancelled` job to `queued`, clearing its progress and error.\n\n`409` from any other status.",
+        "description": "Run again the items of a batch job that did not complete.\n\nItems that completed keep their render and are not charged again; failed and\ncancelled items return to the queue, and the job to `queued`. Works on a\n`failed`, `cancelled` or `completed` job with failed items, and is admitted\nagainst the monthly quota like a new batch of that size (`429` if it does\nnot fit).\n\n`409` while the batch is still queued or running, while a cancelled batch is\nstill finishing its current item, when every item completed, or for a job\nwith no batch behind it (an import), which has nothing of its own to rerun.",
         "operationId": "retry_job",
         "security": [
           {
@@ -6559,7 +6559,7 @@
             }
           }
         },
-        "x-visibility": "internal"
+        "x-visibility": "public"
       }
     },
     "/api/v1/imports": {
@@ -17694,8 +17694,6 @@
   "x-internal-tags": [
     "auth",
     "billing",
-    "jobs",
-    "logs",
     "workspaces"
   ]
 }
