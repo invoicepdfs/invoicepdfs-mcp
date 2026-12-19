@@ -359,10 +359,6 @@
   "$excludedComment": "Public operations deliberately not offered as tools, with the reason. Every public operation is either an action of exactly one tool or listed here; tests on both sides check it.",
   "excluded": {
     "download_render": "Answers with PDF bytes, which a model cannot read; `get_render` returns the signed `download_url` a person opens instead.",
-    "download_batch": "Answers with a ZIP archive, which a model cannot read.",
-    "create_import": "Bulk import of spreadsheet rows, reviewed in the dashboard before anything is created; in a conversation, `create_document` makes each document directly.",
-    "get_import": "Part of the bulk-import workflow, which is not offered as tools.",
-    "confirm_import": "Part of the bulk-import workflow, which is not offered as tools.",
-    "cancel_import": "Part of the bulk-import workflow, which is not offered as tools."
+    "download_batch": "Answers with a ZIP archive, which a model cannot read."
   }
 }
