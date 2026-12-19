@@ -1,14 +1,15 @@
 /**
- * The guard M0 exists for.
+ * The guards on the tool surface.
  *
  * The manifest names operation ids as strings. Rename a handler in `app/` and
  * nothing here would fail on its own — the server would start, list a tool, and
- * 404 the first time a model used it. These tests turn that into a build
- * failure in the pull request that renames the handler.
+ * 404 the first time a model used that action. These tests turn that into a
+ * build failure in the pull request that renames the handler.
  *
- * The surface is built from openapi.json at startup rather than generated into
- * a committed file, so there is no second copy to go stale — which removes the
- * class of bug an earlier version of this test had to guard against.
+ * `surface.snapshot.json` is the tool list the hosted server
+ * (`app/mcp/tools.py`) answers with, written by `make openapi` and checked by
+ * the Python suite. This server must build exactly the same list, so the two
+ * cannot offer a model different tools.
  */
 
 import assert from "node:assert/strict";
@@ -18,361 +19,203 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { BY_ID, OPERATIONS, specPath } from "../src/operations.ts";
-import {
-  ADDITIVE,
-  PROMOTED,
-  PROMOTED_IDS,
-  READ_ONLY_POST,
-  TRANSITION_OPERATIONS,
-  TRANSITION_TOOLS,
-} from "../src/manifest.ts";
-import {
-  CALL_READ_TOOL,
-  CALL_WRITE_TOOL,
-  callToolFor,
-  findOperation,
-  isReadOnly,
-} from "../src/tools/findOperation.ts";
-import { documentRenderSchema } from "../src/tools/documentRender.ts";
-import { describe } from "../src/describe.ts";
-import { UNCOVERED_EXAMPLES, buildTools } from "../src/surface.ts";
-import {
-  firstLine,
-  transitionDescription,
-  transitionSchema,
-  transitionTool,
-} from "../src/tools/transition.ts";
+import { EXCLUDED, INSTRUCTIONS, READ_ONLY_POST, RISKS, TOOLS } from "../src/manifest.ts";
+import { DispatchError, REFERENCES, buildTools, resolve } from "../src/surface.ts";
 
 const here: string = dirname(fileURLToPath(import.meta.url));
+const RETIRED: readonly string[] = ["find_operation", "call_operation", "call_write_operation"];
 
-/**
- * Operation ids straight from the spec, never the generated copy.
- *
- * Found through the server's own resolver rather than a path from here: the
- * spec sits two levels up in the monorepo and one level up in the published
- * mirror, and a test that only knew the first spelling would fail in the repo
- * that publishes the package.
- */
-function operationIdsInSpec(): Set<string> {
+/** Public operations straight from the spec, never from the parsed copy. */
+function publicOperations(): Map<string, string> {
   const spec = JSON.parse(readFileSync(specPath(), "utf8"));
   const verbs = new Set(["get", "post", "put", "patch", "delete"]);
-  const ids = new Set<string>();
+  const found = new Map<string, string>();
   for (const methods of Object.values(spec.paths as Record<string, any>)) {
     for (const [verb, op] of Object.entries(methods as Record<string, any>)) {
-      if (verbs.has(verb) && op.operationId) ids.add(op.operationId);
+      if (!verbs.has(verb) || !op.operationId) continue;
+      if ((op["x-visibility"] ?? "public") === "public") found.set(op.operationId, verb);
     }
   }
-  return ids;
+  return found;
 }
 
-test("every operation the manifest names still exists", () => {
-  // Read from openapi.json rather than BY_ID: if the generated file is stale
-  // it still contains the old name, so checking against it would pass exactly
-  // when a handler has just been renamed — the case this test is for.
-  const inSpec: Set<string> = operationIdsInSpec();
-  // Includes the ten the transition tools hide: they are named as strings too,
-  // so they drift exactly the same way and are easier to forget.
-  const named: string[] = [...PROMOTED_IDS, ...Object.keys(TRANSITION_OPERATIONS)];
-  const missing: string[] = named.filter((id) => !inSpec.has(id));
+const spec = (name: string) => {
+  const found = TOOLS.find((t) => t.name === name);
+  if (!found) throw new Error(`no tool ${name}`);
+  return found;
+};
+
+test("this server lists exactly what the hosted one does", () => {
+  const snapshot = JSON.parse(
+    readFileSync(join(here, "surface.snapshot.json"), "utf8"),
+  ) as { instructions: string; tools: unknown[]; readOnlyTools: string[] };
+  // Through JSON, as a client receives it: no undefined fields, no prototypes.
+  const tools = JSON.parse(JSON.stringify(buildTools()));
+  assert.equal(INSTRUCTIONS, snapshot.instructions);
   assert.deepEqual(
-    missing,
-    [],
-    `the manifest names operations that are not in the spec: ${missing.join(", ")}. ` +
-      "A handler was renamed or removed in app/ — update src/manifest.ts.",
+    tools.map((t: { name: string }) => t.name),
+    snapshot.tools.map((t) => (t as { name: string }).name),
   );
-});
-
-test("every operation in the spec reaches the tool surface", () => {
-  const spec = JSON.parse(readFileSync(specPath(), "utf8"));
-  const verbs = new Set(["get", "post", "put", "patch", "delete"]);
-  const inSpec: string[] = [];
-  for (const methods of Object.values(spec.paths as Record<string, any>)) {
-    for (const [verb, op] of Object.entries(methods as Record<string, any>)) {
-      if (verbs.has(verb) && op.operationId) inSpec.push(op.operationId);
-    }
-  }
-  assert.equal(OPERATIONS.length, inSpec.length);
-  const absent: string[] = inSpec.filter((id) => !BY_ID[id]);
-  assert.deepEqual(absent, [], `not generated: ${absent.join(", ")}`);
-});
-
-test("no tool is offered without a description a model can act on", () => {
-  const bare: string[] = OPERATIONS.filter(
-    (o) => !o.description || o.description.length < 20,
-  ).map((o) => o.operationId);
-  assert.deepEqual(bare, [], `these would be unusable as tools: ${bare.join(", ")}`);
-});
-
-test("promoted tool names are unique and do not collide with the built-ins", () => {
-  const names: string[] = [
-    ...PROMOTED.map((t) => t.name),
-    ...TRANSITION_TOOLS.map((t) => t.name),
-    "find_operation",
-    CALL_READ_TOOL,
-    CALL_WRITE_TOOL,
-  ];
-  assert.equal(new Set(names).size, names.length, "duplicate tool name");
-});
-
-test("the tool list stays under the smallest client cap", () => {
-  // Cursor is the tightest at roughly 40. Exceeding it silently truncates the
-  // list, which is worse than failing here.
-  const total: number = buildTools().length;
-  assert.ok(total <= 40, `${total} tools offered — over Cursor's ~40 cap`);
-  // Pinned, so a change to the surface is a decision someone sees in review.
-  // 31 until 0.1.6. The hosted server pins the same number.
-  assert.equal(total, 28);
-});
-
-test("document_render keeps the polling switch and the operation's own fields", () => {
-  const schema = documentRenderSchema() as {
-    properties: Record<string, unknown>;
-  };
-  assert.ok(schema.properties.pollUntilTerminal, "polling switch missing");
-  assert.ok(schema.properties.data, "the operation's own fields were dropped");
-});
-
-test("find_operation reaches something outside the promoted set", () => {
-  const promoted = new Set(PROMOTED_IDS);
-  const result = findOperation("cancel a recurring invoice");
-  assert.ok(result.matches.length > 0, "no match for a real operation");
-  assert.ok(
-    result.matches.some((m) => !promoted.has(m.operation)),
-    "find_operation only surfaced already-promoted operations",
-  );
-  const first = result.matches[0];
-  assert.ok(first.inputSchema, "a match must carry its input schema");
-  assert.ok(first.description.length > 0, "a match must carry its description");
-});
-
-test("find_operation answers the way a model actually asks", () => {
-  // This test replaces one that asserted every query word had to appear. That
-  // rule made "how do I cancel a recurring invoice" return nothing while
-  // "cancel a recurring invoice" worked — the words that turn a phrase into a
-  // question are exactly the ones absent from an API description, and models
-  // ask in sentences. The old test encoded the bug, so it passed throughout.
-  const expected: Array<[string, string]> = [
-    ["what tax categories exist", "list_tax_categories"],
-    ["how do I cancel a recurring invoice", "cancel_recurring_invoice"],
-    ["I want to see my webhook deliveries", "list_webhook_deliveries"],
-    ["pause a recurring invoice", "pause_recurring_invoice"],
-  ];
-  for (const [query, operation] of expected) {
-    const result = findOperation(query);
-    assert.ok(
-      result.matches.some((m) => m.operation === operation),
-      `"${query}" did not surface ${operation} (got: ${result.matches.map((m) => m.operation).join(", ") || "nothing"})`,
-    );
-  }
-});
-
-test("find_operation still discriminates", () => {
-  // The counterweight: loosening the match must not make everything match
-  // everything. A term hitting only prose is not enough — something has to
-  // land on the operation name or its tag.
-  assert.equal(findOperation("zzzzqqq").matches.length, 0);
-  assert.equal(findOperation("").matches.length, 0);
-
-  const customers = findOperation("customers");
-  assert.ok(
-    customers.matches.every((m) => m.operation.includes("customer")),
-    "a resource query returned operations unrelated to that resource",
-  );
-});
-
-
-test("each lifecycle operation is reachable one way only", () => {
-  // Promoting one of these as well would put two tools on the same operation,
-  // which is the confusion the collapse exists to remove.
-  const alsoPromoted: string[] = PROMOTED_IDS.filter((id) => TRANSITION_OPERATIONS[id]);
-  assert.deepEqual(
-    alsoPromoted,
-    [],
-    `reachable as a tool and as a transition: ${alsoPromoted.join(", ")}`,
-  );
-  assert.equal(Object.keys(transitionTool("document_transition").states).length, 7);
-  assert.deepEqual(transitionTool("recurring_transition").states, {
-    paused: "pause_recurring_invoice",
-    active: "resume_recurring_invoice",
-    cancelled: "cancel_recurring_invoice",
-  });
-});
-
-test("document_transition explains itself from the handlers' own words", () => {
-  const description: string = transitionDescription(transitionTool("document_transition"));
-  for (const state of Object.keys(transitionTool("document_transition").states)) {
-    assert.ok(
-      description.includes(`\`"${state}"\``),
-      `the description never mentions the "${state}" target`,
-    );
-  }
-  // The trap this collapse exists to close: a model must not read
-  // to: "sent" as a way to email the customer.
-  assert.match(description, /document_send/);
-  assert.match(description, /sends nothing/);
-});
-
-test("a transition tool describes nothing in its own words", () => {
-  // Every line about a transition must be the handler's own first sentence
-  // (with its references renamed), so editing a docstring in app/ changes the
-  // tool and the two can never disagree.
-  for (const tool of TRANSITION_TOOLS) {
-    const described: string = transitionDescription(tool);
-    for (const [state, id] of Object.entries(tool.states)) {
-      assert.ok(
-        described.includes(describe(firstLine(BY_ID[id]))),
-        `the "${state}" line of ${tool.name} is not ${id}'s own words`,
-      );
-    }
-    // The id's schema comes from the API too, rather than being restated here.
-    const schema = transitionSchema(tool) as { properties: Record<string, unknown> };
-    const first: string = Object.values(tool.states)[0];
+  for (let i = 0; i < tools.length; i++) {
     assert.deepEqual(
-      schema.properties[tool.idParam],
-      (BY_ID[first].inputSchema as { properties: Record<string, unknown> }).properties[
-        tool.idParam
-      ],
+      tools[i],
+      snapshot.tools[i],
+      `${tools[i].name} differs from the hosted server's — if openapi.json changed, ` +
+        "run `make openapi` in the API repo to rewrite the snapshot",
     );
   }
+  assert.deepEqual(
+    buildTools({ readOnly: true }).map((t) => t.name),
+    snapshot.readOnlyTools,
+  );
 });
 
-test("collapsing stops being offered if the operations stop matching", () => {
-  // Operations share one schema only while they share one input shape.
-  for (const tool of TRANSITION_TOOLS) {
-    for (const id of Object.values(tool.states)) {
-      const op = BY_ID[id];
-      assert.equal(op.hasBody, false, `${id} grew a body`);
-      assert.deepEqual(op.queryParams, [], `${id} grew a query parameter`);
-      assert.deepEqual(op.pathParams, [tool.idParam], `${id} changed its path`);
+test("every public operation is one tool's action, or excluded on purpose", () => {
+  const pub = publicOperations();
+  const owners = new Map<string, string[]>();
+  for (const tool of TOOLS) {
+    for (const action of tool.actions) owners.set(action, [...(owners.get(action) ?? []), tool.name]);
+  }
+  const twice = [...owners].filter(([, t]) => t.length > 1).map(([op]) => op);
+  assert.deepEqual(twice, [], `reachable through more than one tool: ${twice}`);
+  const unknown = [...owners.keys()].filter((op) => !pub.has(op));
+  assert.deepEqual(
+    unknown,
+    [],
+    `the manifest names operations that are not public in the spec: ${unknown}. ` +
+      "A handler was renamed, removed or made internal — update manifest.json.",
+  );
+  for (const op of Object.keys(EXCLUDED)) assert.ok(!owners.has(op), `${op} excluded and offered`);
+  const orphans = [...pub.keys()].filter((op) => !owners.has(op) && !(op in EXCLUDED)).sort();
+  assert.deepEqual(orphans, [], `public operations with no tool: ${orphans}`);
+  assert.equal(owners.size, 135);
+});
+
+test("twenty-six tools, under the smallest client cap, and no generic executor", () => {
+  const tools = buildTools();
+  // Cursor is the tightest at roughly 40. Pinned, so a change to the surface is
+  // a decision someone sees in review. 28 until 0.2.0, three of them generic.
+  assert.equal(tools.length, 26);
+  assert.equal(new Set(tools.map((t) => t.name)).size, 26);
+  for (const tool of tools) {
+    assert.ok(!RETIRED.includes(tool.name), tool.name);
+    for (const word of RETIRED) assert.ok(!(tool.description ?? "").includes(word), tool.name);
+  }
+  assert.equal(buildTools({ readOnly: true }).length, 9);
+});
+
+test("each tool holds one risk class, and its hints are true of every action", () => {
+  const pub = publicOperations();
+  const expected: Record<string, [boolean, boolean, boolean]> = {
+    read: [true, false, false],
+    create: [false, false, false],
+    change: [false, true, false],
+    outbound: [false, true, true],
+  };
+  for (const tool of TOOLS) {
+    const r = RISKS[tool.risk];
+    assert.deepEqual([r.readOnlyHint, r.destructiveHint, r.openWorldHint], expected[tool.risk]);
+    for (const action of tool.actions) {
+      const method = pub.get(action)!;
+      if (tool.risk === "read") {
+        assert.ok(method === "get" || READ_ONLY_POST.has(action), `${tool.name}: ${action} writes`);
+      } else {
+        assert.notEqual(method, "get", `${action} only reads`);
+        assert.ok(!READ_ONLY_POST.has(action), `${action} only reads`);
+      }
+      if (tool.risk === "create") assert.equal(method, "post", `${action} is not a create`);
     }
   }
+  const hints = Object.fromEntries(buildTools().map((t) => [t.name, t.annotations!]));
+  assert.deepEqual(
+    Object.keys(hints).filter((n) => hints[n].openWorldHint).sort(),
+    ["document_deliver", "document_issue", "webhooks_deliver"],
+  );
+  assert.equal(hints.setup_create.destructiveHint, false);
+  assert.equal(hints.document_transition.destructiveHint, true);
+  assert.equal(hints.documents_read.readOnlyHint, true);
 });
 
-// The escape hatch speaks in operation ids: that is what it finds and runs.
-const HATCH: ReadonlySet<string> = new Set([
-  "find_operation",
-  CALL_READ_TOOL,
-  CALL_WRITE_TOOL,
-]);
+test("the top tasks take their operation's own flat schema", () => {
+  const tools = Object.fromEntries(buildTools().map((t) => [t.name, t]));
+  assert.deepEqual(tools.document_render.inputSchema, BY_ID.render_document.inputSchema);
+  assert.deepEqual(tools.document_issue.inputSchema, BY_ID.issue_document.inputSchema);
+  const check = tools.document_check.inputSchema as any;
+  assert.equal(check.type, "object");
+  assert.deepEqual(check.required, ["action"]);
+  assert.equal(check.properties.action.enum.length, 4);
+});
 
-test("every name a description mentions is a tool, or says how to reach it", () => {
-  // Descriptions are handler docstrings, written for API users, so they name
-  // operations. Until 0.1.6 twelve such references in eleven tools named
-  // nothing a model could call.
+test("a mismatch runs nothing and returns the action's own schema", () => {
+  assert.throws(
+    () => resolve(spec("setup_create"), { action: "create_customer", params: { full_name: "N" } }),
+    (err: unknown) => {
+      assert.ok(err instanceof DispatchError);
+      assert.match(
+        err.message,
+        /^`setup_create` action `create_customer` was not run: missing `name`; unknown `full_name`\./,
+      );
+      const schema = JSON.parse(err.message.split("\n").pop()!);
+      assert.deepEqual(schema, BY_ID.create_customer.inputSchema);
+      return true;
+    },
+  );
+  assert.throws(
+    () => resolve(spec("setup_create"), { action: "list_customers" }),
+    /`list_customers` is an action of `setup_read`/,
+  );
+  assert.throws(() => resolve(spec("setup_create"), {}), /needs `action`/);
+});
+
+test("fields beside action are params, and a required null is an answer", () => {
+  const got = resolve(spec("setup_read"), { action: "get_customer", customer_id: "cus_1" });
+  assert.equal(got.op.operationId, "get_customer");
+  assert.deepEqual(got.params, { customer_id: "cus_1" });
+  const issue = resolve(spec("document_issue"), { document_id: "doc_1", email: null });
+  assert.equal(issue.params.email, null);
+});
+
+test("every name a description mentions is something a model can call", () => {
   const tools = buildTools();
-  const names: Set<string> = new Set(tools.map((t) => t.name));
+  const names = new Set(tools.map((t) => t.name));
   const dangling: string[] = [];
   for (const tool of tools) {
-    if (HATCH.has(tool.name)) continue;
     const text: string = tool.description ?? "";
     for (const match of text.matchAll(/`([a-z][a-z0-9_]*)`/g)) {
       const ref: string = match[1];
+      if (!BY_ID[ref] || names.has(ref)) continue;
+      const before: string = text.slice(0, match.index ?? 0);
       const after: string = text.slice((match.index ?? 0) + match[0].length);
-      const routed: boolean = after.startsWith(" (run it with `call_");
-      if (BY_ID[ref] && !names.has(ref) && !routed) dangling.push(`${tool.name} -> ${ref}`);
-    }
-  }
-  assert.deepEqual(dangling, [], `descriptions naming tools that do not exist: ${dangling}`);
-});
-
-test("the escape hatch examples are real operations with no tool of their own", () => {
-  const covered = new Set([...PROMOTED_IDS, ...Object.keys(TRANSITION_OPERATIONS)]);
-  for (const id of UNCOVERED_EXAMPLES) {
-    assert.ok(BY_ID[id], `${id} is not an operation`);
-    assert.ok(!covered.has(id), `${id} has a tool of its own`);
-  }
-});
-
-test("no promoted tool answers only with a PDF", () => {
-  // document_download_render did until 0.1.6, as text a model cannot read.
-  const spec = JSON.parse(readFileSync(specPath(), "utf8"));
-  const promoted = new Set(PROMOTED_IDS);
-  const pdfOnly: string[] = [];
-  for (const methods of Object.values(spec.paths as Record<string, any>)) {
-    for (const op of Object.values(methods as Record<string, any>)) {
-      if (!op?.operationId || !promoted.has(op.operationId)) continue;
-      const content = op.responses?.["200"]?.content ?? {};
-      if ("application/pdf" in content && !("application/json" in content)) {
-        pdfOnly.push(op.operationId);
+      if (!(before.endsWith("action ") || before.endsWith("- ") || after.startsWith(" (REST API only)"))) {
+        dangling.push(`${tool.name} -> ${ref}`);
       }
     }
   }
-  assert.deepEqual(pdfOnly, []);
+  assert.deepEqual(dangling, [], `descriptions naming tools that do not exist: ${dangling}`);
+  assert.equal(REFERENCES.download_render, "`download_render` (REST API only)");
 });
 
-test("the version advertised over MCP is the package's", () => {
-  const pkg = JSON.parse(
-    readFileSync(join(here, "..", "package.json"), "utf8"),
-  ) as { version?: unknown };
-  assert.equal(
-    typeof pkg.version,
-    "string",
-    "package.json must carry a version — it is what the server announces.",
-  );
-  const source: string = readFileSync(join(here, "..", "src", "server.ts"), "utf8");
-  assert.match(
-    source,
-    /version: packageVersion\(\)/,
-    "server.ts must read its version from package.json. A literal there goes " +
-      "stale the first time `npm version` runs, and the release then announces " +
-      "the previous one over MCP.",
-  );
-});
-
-
-test("every additive operation is a real write that only creates", () => {
-  // destructiveHint false is a promise that nothing existing is deleted or
-  // overwritten. Only a POST can keep it; a PATCH, PUT or DELETE cannot.
-  for (const id of ADDITIVE) {
-    const op = BY_ID[id];
-    assert.ok(op, `additive names "${id}", which is not in openapi.json`);
-    assert.equal(op.method.toLowerCase(), "post", `${id} is not a POST`);
-    assert.ok(!isReadOnly(op), `${id} is read-only already`);
-    assert.ok(!TRANSITION_OPERATIONS[id], `${id} is a lifecycle step, which changes state`);
+test("every operation in the spec is parsed", () => {
+  const spec = JSON.parse(readFileSync(specPath(), "utf8"));
+  let count = 0;
+  for (const methods of Object.values(spec.paths as Record<string, any>)) {
+    for (const op of Object.values(methods as Record<string, any>)) if (op?.operationId) count++;
   }
-  const hints = Object.fromEntries(buildTools().map((t) => [t.name, t.annotations!]));
-  assert.equal(hints.customer_create.destructiveHint, false);
-  assert.equal(hints.document_duplicate.destructiveHint, false);
-  assert.equal(hints.customer_update.destructiveHint, true);
-  assert.equal(hints.document_send.destructiveHint, true);
-  assert.equal(hints.document_transition.destructiveHint, true);
+  assert.equal(OPERATIONS.length, count);
 });
 
-test("every read-only POST the manifest names is a real POST operation", () => {
-  // A renamed handler would otherwise silently turn a pure computation back
-  // into a "destructive" tool, or worse, leave a stale id that means nothing.
-  for (const id of READ_ONLY_POST) {
-    assert.ok(BY_ID[id], `readOnlyPost names "${id}", which is not in openapi.json`);
-    assert.equal(BY_ID[id].method.toLowerCase(), "post", `${id} is not a POST`);
-  }
-});
-
-test("reads go to call_operation and everything else to call_write_operation", () => {
-  // Anthropic's Connectors Directory rejects one tool that can both read and
-  // change data; the split is only honest if every operation lands on one side.
-  const get = OPERATIONS.find((o) => o.method.toLowerCase() === "get")!;
-  const del = OPERATIONS.find((o) => o.method.toLowerCase() === "delete")!;
-  assert.equal(callToolFor(get), CALL_READ_TOOL);
-  assert.equal(callToolFor(del), CALL_WRITE_TOOL);
-  assert.equal(isReadOnly(BY_ID.calculate_document), true, "a pure POST is read-only");
-  assert.equal(isReadOnly(BY_ID.preview_template), false, "preview_template renders and meters");
-  for (const op of OPERATIONS) {
-    assert.ok([CALL_READ_TOOL, CALL_WRITE_TOOL].includes(callToolFor(op)), op.operationId);
-  }
-});
-
-test("find_operation tells the model which tool runs each match", () => {
-  const result = findOperation("delete customer");
-  assert.ok(result.matches.length, "nothing matched");
-  for (const match of result.matches) {
-    assert.equal(match.runWith, callToolFor(BY_ID[match.operation]), match.operation);
-  }
+test("an upload takes base64 and a filename", () => {
+  const upload = BY_ID.upload_file;
+  assert.equal(upload.bodyEncoding, "multipart");
+  assert.deepEqual(upload.fileParams, ["file"]);
+  const props = (upload.inputSchema as any).properties;
+  assert.equal(props.file.contentEncoding, "base64");
+  assert.equal(props.filename.type, "string");
 });
 
 test("every tool parameter states its type", () => {
   // The Claude directory review reads each parameter's top level and flags one
-  // with no `type`, which a bare `$ref` is. A union counts when every branch is
-  // typed, because that is how the review reads it.
+  // with no `type`, which a bare `$ref` is.
   const typed = (schema: any): boolean => {
     if (schema && typeof schema === "object" && "type" in schema) return true;
     const branches: unknown[] = schema?.anyOf ?? schema?.oneOf ?? [];
@@ -386,4 +229,19 @@ test("every tool parameter states its type", () => {
     }
   }
   assert.deepEqual(untyped, [], `tool parameters with no type: ${untyped.join(", ")}`);
+});
+
+test("the version advertised over MCP is the package's", () => {
+  const pkg = JSON.parse(readFileSync(join(here, "..", "package.json"), "utf8")) as {
+    version?: unknown;
+  };
+  assert.equal(typeof pkg.version, "string");
+  const source: string = readFileSync(join(here, "..", "src", "server.ts"), "utf8");
+  assert.match(
+    source,
+    /version: packageVersion\(\)/,
+    "server.ts must read its version from package.json. A literal there goes " +
+      "stale the first time `npm version` runs.",
+  );
+  assert.match(source, /instructions: INSTRUCTIONS/, "the server must send its instructions");
 });

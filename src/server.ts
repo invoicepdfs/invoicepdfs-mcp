@@ -6,9 +6,9 @@
  * new service, nothing added to render.yaml. It runs on the user's machine
  * under `npx`.
  *
- * The tool surface (`surface.ts`) is the promoted set from `manifest.ts`, the
- * two transition tools, and `find_operation` with the `call_*` pair, which
- * reach the remaining operations on demand.
+ * The tool surface (`surface.ts`) is 26 tools built from `manifest.json` and
+ * `openapi.json`, the same list the hosted server at https://invoicepdfs.com/mcp
+ * serves. Set INVOICEPDFS_READ_ONLY=1 to serve only the read tools.
  */
 
 import { readFileSync } from "node:fs";
@@ -24,18 +24,11 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 
 import { InvoicePdfsClient, describeError } from "./client.js";
-import { BY_ID } from "./operations.js";
-import { PROMOTED, TRANSITION_TOOLS, type TransitionTool } from "./manifest.js";
-import { RENDER_TOOL, buildTools } from "./surface.js";
-import {
-  CALL_READ_TOOL,
-  CALL_WRITE_TOOL,
-  callToolFor,
-  findOperation,
-  isReadOnly,
-} from "./tools/findOperation.js";
+import { INSTRUCTIONS, TOOLS, type ToolSpec } from "./manifest.js";
+import { DispatchError, buildTools, resolve, schemaHelp } from "./surface.js";
 import { documentRender } from "./tools/documentRender.js";
-import { runTransition } from "./tools/transition.js";
+
+const RENDER_TOOL = "document_render";
 
 function textResult(value: unknown, isError = false) {
   return {
@@ -83,13 +76,17 @@ async function main(): Promise<void> {
     process.env.INVOICEPDFS_BASE_URL || undefined,
     `invoicepdfs-mcp/${packageVersion()}`,
   );
-  const tools: Tool[] = buildTools();
-  const byName = new Map(PROMOTED.map((t) => [t.name, t.operationId]));
-  const transitions = new Map(TRANSITION_TOOLS.map((t) => [t.name, t]));
+  const readOnly: boolean = ["1", "true", "yes"].includes(
+    (process.env.INVOICEPDFS_READ_ONLY ?? "").toLowerCase(),
+  );
+  const tools: Tool[] = buildTools({ readOnly });
+  const specs = new Map<string, ToolSpec>(
+    TOOLS.filter((t) => !readOnly || t.risk === "read").map((t) => [t.name, t]),
+  );
 
   const server = new Server(
     { name: "invoicepdfs", version: packageVersion() },
-    { capabilities: { tools: {} } },
+    { capabilities: { tools: {} }, instructions: INSTRUCTIONS },
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools }));
@@ -99,49 +96,40 @@ async function main(): Promise<void> {
     const args: Record<string, unknown> =
       (request.params.arguments as Record<string, unknown>) ?? {};
 
+    const spec: ToolSpec | undefined = specs.get(name);
+    if (!spec) {
+      const hint: string =
+        readOnly && TOOLS.some((t) => t.name === name)
+          ? " This server is read-only (INVOICEPDFS_READ_ONLY); unset it for the rest."
+          : "";
+      return textResult(`No tool named '${name}'.${hint}`, true);
+    }
+
+    let resolved: ReturnType<typeof resolve>;
+    try {
+      resolved = resolve(spec, args);
+    } catch (err) {
+      if (err instanceof DispatchError) return textResult(err.message, true);
+      throw err;
+    }
+
     try {
       if (name === RENDER_TOOL) {
-        return textResult(await documentRender(client, args));
+        return textResult(await documentRender(client, resolved.params));
       }
-      const transition: TransitionTool | undefined = transitions.get(name);
-      if (transition) {
-        return textResult(await runTransition(client, transition, args));
-      }
-      if (name === "find_operation") {
-        return textResult(findOperation(String(args.query ?? "")));
-      }
-      if (name === CALL_READ_TOOL || name === CALL_WRITE_TOOL) {
-        const target = BY_ID[String(args.operation)];
-        if (!target) {
-          return textResult(
-            `No operation named "${args.operation}". Use find_operation to look one up.`,
-            true,
-          );
-        }
-        // Each tool runs only its own kind, or the read-only hint on
-        // call_operation would be a lie a client acts on.
-        if (callToolFor(target) !== name) {
-          const kind: string = isReadOnly(target) ? "only reads" : "changes data";
-          return textResult(
-            `"${target.operationId}" ${kind} — run it with ${callToolFor(target)}, not ${name}.`,
-            true,
-          );
-        }
-        return textResult(
-          await client.call(
-            target,
-            (args.arguments as Record<string, unknown>) ?? {},
-          ),
-        );
-      }
-
-      const operationId: string | undefined = byName.get(name);
-      if (!operationId) return textResult(`Unknown tool "${name}".`, true);
-      return textResult(await client.call(BY_ID[operationId], args));
+      return textResult(await client.call(resolved.op, resolved.params));
     } catch (err) {
       // Returned as an error result rather than thrown: the model can act on a
       // 429 or a validation message, but a transport-level failure it cannot see.
-      return textResult(describeError(err), true);
+      let message: string = describeError(err);
+      // A request the API's own validation refused: hand back the shape it
+      // wanted, so the retry is the last one.
+      const apiError = (err as { apiError?: { status: number; details?: unknown } }).apiError;
+      const details = apiError?.details as Record<string, unknown> | undefined;
+      if (apiError?.status === 422 && details && typeof details === "object" && "fields" in details) {
+        message += `\n\n${schemaHelp(spec, resolved.op)}`;
+      }
+      return textResult(message, true);
     }
   });
 

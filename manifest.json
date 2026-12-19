@@ -1,14 +1,34 @@
 {
-  "$comment": "Which operations are promoted to first-class tools, and what they are called. Read by both servers \u2014 mcp/src/manifest.ts (the local stdio server) and app/mcp/ (the hosted one) \u2014 because curation is a product decision and two copies of it would drift. Everything else about a tool (input schema, description, the HTTP call) is generated from the OpenAPI spec. Not all 161 operations: every client caps the tool list \u2014 Cursor around 40, Junie 100, Copilot 128 \u2014 so a small promoted set covers the common path and find_operation reaches the rest on demand.",
-  "groups": {
-    "rendering": "The product.",
-    "checking": "Checking without rendering. Cheaper than a render and the right first move for an agent: catches a bad document before it costs a render off the account's quota.",
-    "documents": "Creating and reading documents. The lifecycle transitions are a separate tool.",
-    "e_invoicing": "The other half of the product.",
-    "prerequisites": "The things a document needs before it can exist. template_id is an input on every render with no other way to discover which values are valid.",
-    "recurring": "Schedules that issue documents on their own."
+  "$comment": "The MCP tool surface, read by both servers — mcp/src/manifest.ts (the published stdio server) and app/mcp/manifest.py (the hosted one at /mcp) — so the two cannot offer different tools. One tool per product area and risk class: every action in a tool shares one risk, which makes the tool's MCP hints true for each of them. A tool with one action takes that operation's own flat input schema; a tool with several takes `action` (an operationId) and `params` (that operation's fields). Input schemas, per-action lines and the HTTP call are all derived from openapi.json; the words here are framing only.",
+  "instructions": "InvoicePDFs makes commercial documents — invoices, quotes, receipts, credit notes, purchase orders — as PDFs and e-invoices. The server computes every subtotal, discount, tax and total: send quantities and unit prices, and read totals back from the answer.\n\nTo invoice a customer (from a receipt, a description or anything else):\n1. `setup_read`: `list_business_profiles` and `list_customers`, each with `search` (a name or email), to find the seller and the buyer. If one is missing, `setup_create`: `create_business_profile` or `create_customer`.\n2. `document_create`: `create_document` with both ids and the line items. Leave `number` out and the next one is taken (INV-0001, INV-0002, …). It is stored as a draft.\n3. `document_create`: `create_document_render` for a preview, and give the user its `download_url`. A draft prints as \"Draft — not payable\".\n4. When the user confirms, `document_issue`: it finalizes, renders the final PDF and, given `email`, emails exactly that PDF and marks the document sent. Confirm the recipients first; an email cannot be recalled.\n\nFor a one-off PDF with nothing stored, `document_render`. To see totals without creating anything, `document_check`: `calculate_document`.\n\nTools with several actions take `action` and that action's fields in `params`. If `params` does not fit, nothing runs and the error returns the action's JSON schema.",
+  "$risksComment": "What each risk class means, and the MCP hints that follow from it. read: nothing in the account changes (GETs, plus the pure POSTs in readOnlyPost). create: only adds something new. change: updates, deletes or moves state. outbound: reaches outside the account — emails a person or calls a webhook. Each tool's title is its `title`, or the class's verb followed by the tool's `subject`.",
+  "risks": {
+    "read": {
+      "verb": "Read",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "create": {
+      "verb": "Create",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    },
+    "change": {
+      "verb": "Change",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    },
+    "outbound": {
+      "verb": "Send",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": true
+    }
   },
-  "$readOnlyComment": "An operation is read-only when its method is GET, or when it is one of these POSTs: they compute and answer without creating anything in the account or using a render, but take a body. (Like every call, they are still kept in the account's API log.) preview_template is deliberately absent: it renders a PDF and counts against the render quota. Both servers derive each tool's readOnlyHint/destructiveHint from this, and call_operation runs only read-only operations while call_write_operation runs the rest. Anthropic's Connectors Directory requires the hints and rejects one tool that can both read and change data.",
+  "$readOnlyComment": "POST operations that compute and answer without creating anything or using a render, so they may sit in a read tool. Every other operation in a read tool must be a GET; tests on both sides check it. preview_template is deliberately absent: it renders a PDF and counts against the quota.",
   "readOnlyPost": [
     "calculate_document",
     "validate_document",
@@ -16,160 +36,333 @@
     "render_document_xml",
     "preview_sequence"
   ],
-  "$additiveComment": "Writes that only add: each creates something new and leaves everything that already exists as it was. The MCP spec's destructiveHint means 'may delete or overwrite', so these carry destructiveHint false; they are still not read-only, so a client still knows they write. Updates, deletes, sends and lifecycle transitions stay destructive. Until 0.1.7 every write was marked destructive, which told a client that creating a customer was as dangerous as deleting one.",
-  "additive": [
-    "render_document",
-    "create_document_render",
-    "create_document",
-    "duplicate_document",
-    "create_customer",
-    "create_business_profile",
-    "create_recurring_invoice"
-  ],
-  "promoted": [
-    {
-      "name": "document_render",
-      "operationId": "render_document",
-      "group": "rendering"
+  "tools": {
+    "document_render": {
+      "risk": "create",
+      "title": "Render a PDF",
+      "note": "The answer is the finished render with its signed `download_url`. Rendering is CPU-bound: prefer one render at a time over many in parallel.",
+      "actions": [
+        "render_document"
+      ]
     },
-    {
-      "name": "document_render_stored",
-      "operationId": "create_document_render",
-      "group": "rendering"
+    "document_check": {
+      "risk": "read",
+      "title": "Check a document",
+      "intro": "Work out a document's totals, check it, or produce its e-invoice XML, from the document inline — nothing is stored and no render is used. Use it to show the user the figures before anything is created.",
+      "actions": [
+        "validate_document",
+        "calculate_document",
+        "validate_compliance",
+        "render_document_xml"
+      ]
     },
-    {
-      "name": "document_get_render",
-      "operationId": "get_render",
-      "group": "rendering"
+    "document_create": {
+      "risk": "create",
+      "subject": "documents, renders, attachments and payments",
+      "intro": "Store a new document as a `draft`, copy one, render a stored document to PDF, attach a file, or record a payment.",
+      "next": "after `create_document`, preview it with `create_document_render` and give the user the `download_url` (a draft prints as \"Draft — not payable\"); once they confirm, `issue_document`.",
+      "actions": [
+        "create_document",
+        "duplicate_document",
+        "create_document_render",
+        "create_document_attachment",
+        "create_document_payment"
+      ]
     },
-    {
-      "name": "document_calculate",
-      "operationId": "calculate_document",
-      "group": "checking"
+    "document_issue": {
+      "risk": "outbound",
+      "title": "Issue a document",
+      "note": "Confirm the recipients and the payee with the user before calling this: an email cannot be recalled.",
+      "actions": [
+        "issue_document"
+      ]
     },
-    {
-      "name": "document_validate",
-      "operationId": "validate_document",
-      "group": "checking"
+    "documents_read": {
+      "risk": "read",
+      "subject": "documents",
+      "intro": "Stored documents and what happened to them: list and get documents, their renders, deliveries, attachments and payments, and the e-invoice XML of a stored document.",
+      "actions": [
+        "list_documents",
+        "get_document",
+        "list_document_deliveries",
+        "download_document_xml",
+        "list_document_attachments",
+        "get_render",
+        "list_document_payments",
+        "get_payment",
+        "get_delivery"
+      ]
     },
-    {
-      "name": "document_create",
-      "operationId": "create_document",
-      "group": "documents"
+    "document_change": {
+      "risk": "change",
+      "subject": "documents and payments",
+      "intro": "Edit or delete a draft document, remove an attachment, or correct or delete a recorded payment.",
+      "actions": [
+        "update_document",
+        "delete_document",
+        "delete_document_attachment",
+        "update_payment",
+        "delete_payment"
+      ]
     },
-    {
-      "name": "document_get",
-      "operationId": "get_document",
-      "group": "documents"
-    },
-    {
-      "name": "document_list",
-      "operationId": "list_documents",
-      "group": "documents"
-    },
-    {
-      "name": "document_update",
-      "operationId": "update_document",
-      "group": "documents"
-    },
-    {
-      "name": "document_duplicate",
-      "operationId": "duplicate_document",
-      "group": "documents"
-    },
-    {
-      "name": "document_send",
-      "operationId": "send_document",
-      "group": "documents"
-    },
-    {
-      "name": "compliance_check",
-      "operationId": "validate_compliance",
-      "group": "e_invoicing"
-    },
-    {
-      "name": "compliance_xml",
-      "operationId": "render_document_xml",
-      "group": "e_invoicing"
-    },
-    {
-      "name": "customer_list",
-      "operationId": "list_customers",
-      "group": "prerequisites"
-    },
-    {
-      "name": "customer_create",
-      "operationId": "create_customer",
-      "group": "prerequisites"
-    },
-    {
-      "name": "customer_get",
-      "operationId": "get_customer",
-      "group": "prerequisites"
-    },
-    {
-      "name": "customer_update",
-      "operationId": "update_customer",
-      "group": "prerequisites"
-    },
-    {
-      "name": "business_profile_list",
-      "operationId": "list_business_profiles",
-      "group": "prerequisites"
-    },
-    {
-      "name": "business_profile_create",
-      "operationId": "create_business_profile",
-      "group": "prerequisites"
-    },
-    {
-      "name": "template_list",
-      "operationId": "list_templates",
-      "group": "prerequisites"
-    },
-    {
-      "name": "recurring_create",
-      "operationId": "create_recurring_invoice",
-      "group": "recurring"
-    },
-    {
-      "name": "recurring_list",
-      "operationId": "list_recurring_invoices",
-      "group": "recurring"
-    },
-    {
-      "name": "recurring_generated",
-      "operationId": "list_generated_invoices",
-      "group": "recurring"
-    }
-  ],
-  "transitions": {
     "document_transition": {
-      "title": "Move Document Through Lifecycle",
-      "idParam": "document_id",
-      "intro": "Move a document through its lifecycle. One tool for all seven transitions; pick the state you want to reach.",
-      "note": "Each transition is only valid from certain states and is refused with 409 otherwise. `to: \"sent\"` only records that delivery happened \u2014 it sends nothing. Use `document_send` to actually email the customer.",
-      "states": {
-        "finalized": "finalize_document",
-        "sent": "mark_sent",
-        "paid": "mark_paid",
-        "unpaid": "mark_unpaid",
-        "void": "void_document",
-        "archived": "archive_document",
-        "restored": "restore_document"
-      }
+      "risk": "change",
+      "subject": "document status",
+      "intro": "Move a stored document through its lifecycle. Each move is valid only from certain states and is refused with 409 otherwise.",
+      "note": "`mark_sent` only records that delivery happened; it sends nothing. To email the customer use `issue_document`, or `send_document` for a document already issued.",
+      "actions": [
+        "finalize_document",
+        "void_document",
+        "mark_sent",
+        "mark_paid",
+        "mark_unpaid",
+        "archive_document",
+        "restore_document"
+      ]
     },
-    "recurring_transition": {
-      "title": "Pause, Resume or Cancel Recurring Schedule",
-      "idParam": "recurring_id",
-      "intro": "Pause, resume or cancel a recurring schedule. One tool for all three; pick the state you want to reach.",
-      "note": "`cancelled` is permanent: a cancelled schedule cannot be resumed or edited. Invoices it already issued are not touched.",
-      "states": {
-        "paused": "pause_recurring_invoice",
-        "active": "resume_recurring_invoice",
-        "cancelled": "cancel_recurring_invoice"
-      }
+    "document_deliver": {
+      "risk": "outbound",
+      "title": "Email documents",
+      "intro": "Email a stored document to a real recipient, or retry a failed delivery. An email reaches a person and cannot be recalled: confirm the recipients first. To finalize, render and email a draft in one step, use `issue_document`.",
+      "actions": [
+        "send_document",
+        "retry_delivery"
+      ]
+    },
+    "setup_read": {
+      "risk": "read",
+      "subject": "customers, sellers, numbering and tax rates",
+      "intro": "Find what a document is issued from and to: business profiles (the seller), customers (the buyer), number sequences and saved tax rates. Look here before creating any of them — creating never matches an existing one.",
+      "actions": [
+        "list_business_profiles",
+        "get_business_profile",
+        "list_customers",
+        "get_customer",
+        "list_sequences",
+        "get_sequence",
+        "preview_sequence",
+        "list_tax_rates",
+        "get_tax_rate"
+      ]
+    },
+    "setup_create": {
+      "risk": "create",
+      "subject": "customers, sellers, numbering and tax rates",
+      "intro": "Add a business profile (the seller), a customer (the buyer), a number sequence or a saved tax rate. Each call creates a new one, so look it up with `setup_read` first.",
+      "next": "after creating the seller or buyer, `create_document` with the `business_profile_id` and `customer_id` returned.",
+      "actions": [
+        "create_business_profile",
+        "create_customer",
+        "create_sequence",
+        "create_tax_rate"
+      ]
+    },
+    "setup_change": {
+      "risk": "change",
+      "subject": "customers, sellers, numbering and tax rates",
+      "intro": "Update or delete business profiles, customers, number sequences and tax rates, or take the next number from a sequence.",
+      "actions": [
+        "update_business_profile",
+        "delete_business_profile",
+        "update_customer",
+        "delete_customer",
+        "update_sequence",
+        "delete_sequence",
+        "consume_sequence_number",
+        "update_tax_rate",
+        "delete_tax_rate"
+      ]
+    },
+    "appearance_read": {
+      "risk": "read",
+      "subject": "branding, templates and files",
+      "intro": "How documents look: branding profiles, built-in and custom templates with their versions, and uploaded files.",
+      "actions": [
+        "list_branding_profiles",
+        "get_branding_profile",
+        "list_templates",
+        "get_builtin_template",
+        "list_custom_templates",
+        "get_custom_template",
+        "get_template",
+        "list_template_versions",
+        "get_template_version",
+        "get_file"
+      ]
+    },
+    "appearance_create": {
+      "risk": "create",
+      "subject": "branding, templates and files",
+      "intro": "Add a branding profile, a logo, a custom template or a template version, or upload a file. A file goes in `params.file` as base64.",
+      "actions": [
+        "create_branding_profile",
+        "upload_branding_logo",
+        "create_template",
+        "duplicate_template",
+        "preview_template",
+        "create_template_version",
+        "upload_file"
+      ]
+    },
+    "appearance_change": {
+      "risk": "change",
+      "subject": "branding, templates and files",
+      "intro": "Update, publish, restore or delete branding profiles, logos, custom templates and files.",
+      "actions": [
+        "update_branding_profile",
+        "delete_branding_profile",
+        "set_default_branding_profile",
+        "delete_branding_logo",
+        "update_template",
+        "delete_template",
+        "publish_template",
+        "restore_template_version",
+        "delete_file"
+      ]
+    },
+    "automation_read": {
+      "risk": "read",
+      "subject": "batches and recurring schedules",
+      "intro": "Batch renders and their items, and recurring schedules with the invoices each one issued.",
+      "actions": [
+        "list_batches",
+        "get_batch",
+        "list_batch_items",
+        "list_recurring_invoices",
+        "get_recurring_invoice",
+        "list_generated_invoices"
+      ]
+    },
+    "automation_create": {
+      "risk": "create",
+      "subject": "batches and recurring schedules",
+      "intro": "Start a batch render, or a recurring schedule that issues invoices on its own.",
+      "actions": [
+        "create_batch",
+        "create_recurring_invoice"
+      ]
+    },
+    "automation_change": {
+      "risk": "change",
+      "subject": "batches, recurring schedules and jobs",
+      "intro": "Edit, pause, resume or cancel a recurring schedule, cancel a batch, or cancel or retry a background job. Cancelling a schedule is permanent; invoices it already issued are not touched.",
+      "actions": [
+        "cancel_batch",
+        "update_recurring_invoice",
+        "cancel_recurring_invoice",
+        "pause_recurring_invoice",
+        "resume_recurring_invoice",
+        "cancel_job",
+        "retry_job"
+      ]
+    },
+    "webhooks_read": {
+      "risk": "read",
+      "subject": "webhooks",
+      "intro": "Webhook endpoints and the deliveries sent to them.",
+      "actions": [
+        "list_webhook_endpoints",
+        "get_webhook_endpoint",
+        "list_webhook_deliveries",
+        "get_webhook_delivery"
+      ]
+    },
+    "webhooks_create": {
+      "risk": "create",
+      "subject": "a webhook endpoint",
+      "actions": [
+        "create_webhook_endpoint"
+      ]
+    },
+    "webhooks_change": {
+      "risk": "change",
+      "subject": "webhook endpoints",
+      "intro": "Update or delete a webhook endpoint, or rotate its signing secret. Rotating changes the secret the receiver must verify with at once.",
+      "actions": [
+        "update_webhook_endpoint",
+        "delete_webhook_endpoint",
+        "rotate_webhook_secret"
+      ]
+    },
+    "webhooks_deliver": {
+      "risk": "outbound",
+      "subject": "webhook calls",
+      "intro": "Call a webhook endpoint now: send a test event, or retry a failed delivery. Both reach the receiver's server.",
+      "actions": [
+        "test_webhook_endpoint",
+        "retry_webhook_delivery"
+      ]
+    },
+    "account_read": {
+      "risk": "read",
+      "subject": "account, usage and activity",
+      "intro": "Who is signed in, how much of the month's quota is used, and what happened: the API log, background jobs and the audit trail.",
+      "actions": [
+        "get_current_user",
+        "get_usage",
+        "list_usage_events",
+        "get_usage_limits",
+        "get_stats",
+        "list_logs",
+        "list_jobs",
+        "get_job",
+        "list_audit_events",
+        "get_audit_event"
+      ]
+    },
+    "api_keys_read": {
+      "risk": "read",
+      "subject": "API keys",
+      "intro": "The account's API keys. A key's secret is shown only when it is created or rotated, never here.",
+      "actions": [
+        "list_api_keys",
+        "get_api_key"
+      ]
+    },
+    "api_keys_create": {
+      "risk": "create",
+      "subject": "an API key",
+      "actions": [
+        "create_api_key"
+      ]
+    },
+    "api_keys_change": {
+      "risk": "change",
+      "subject": "API keys",
+      "intro": "Rename, rotate or revoke an API key. Rotating or revoking stops the old secret working at once, so anything still using it fails.",
+      "actions": [
+        "revoke_api_key",
+        "update_api_key",
+        "rotate_api_key"
+      ]
+    },
+    "reference_read": {
+      "risk": "read",
+      "subject": "reference data",
+      "intro": "The code lists the API accepts — currencies, countries, locales, time zones, page sizes, tax categories and schemes, unit codes, document types — and the service's health and version.",
+      "actions": [
+        "get_health",
+        "get_version",
+        "get_readiness",
+        "list_currencies",
+        "list_countries",
+        "list_locales",
+        "list_timezones",
+        "list_page_sizes",
+        "list_tax_categories",
+        "list_tax_schemes",
+        "list_unit_codes",
+        "list_document_types"
+      ]
     }
   },
-  "transitions_comment": "Lifecycle operations presented as one tool per resource, keyed by the state they reach: seven document transitions in document_transition, and pause/resume/cancel in recurring_transition. Here rather than in either server because it is the same kind of decision as `promoted`: which operations are surfaced and what they are called. The state names, each tool's title, its one-line intro and its note are the only invention; every line about what a transition does is the handler's own first sentence, read from the spec. Every operation under one tool must take exactly the same input \u2014 one path parameter, `idParam`, and nothing else \u2014 or one schema could not stand for all of them."
+  "$excludedComment": "Public operations deliberately not offered as tools, with the reason. Every public operation is either an action of exactly one tool or listed here; tests on both sides check it.",
+  "excluded": {
+    "download_render": "Answers with PDF bytes, which a model cannot read; `get_render` returns the signed `download_url` a person opens instead.",
+    "download_batch": "Answers with a ZIP archive, which a model cannot read.",
+    "create_import": "Bulk import of spreadsheet rows, reviewed in the dashboard before anything is created; in a conversation, `create_document` makes each document directly.",
+    "get_import": "Part of the bulk-import workflow, which is not offered as tools.",
+    "confirm_import": "Part of the bulk-import workflow, which is not offered as tools.",
+    "cancel_import": "Part of the bulk-import workflow, which is not offered as tools."
+  }
 }

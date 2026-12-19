@@ -1,19 +1,21 @@
 /**
- * `document_render` — the one tool that needs behaviour the spec cannot express.
+ * `document_render` over stdio: the operation, run so it answers with a
+ * finished render.
  *
- * Two things are hand-written here and nowhere else:
+ * The tool's schema and description are the operation's own, the same as the
+ * hosted server's; only how it is run differs, and only here.
  *
- * 1. **Async by default.** The render service runs at `numInstances: 1` and
- *    serves roughly two renders a second however many arrive at once. Agents
- *    fan out, so a synchronous default would hold a connection for up to 180s
- *    per call and queue behind every sibling. `mode: "async"` returns a 202
- *    immediately with a queued render.
+ * 1. **Async by default.** The render service serves roughly two renders a
+ *    second however many arrive at once. Agents fan out, so a synchronous
+ *    default would hold a connection for up to 180s per call and queue behind
+ *    every sibling. Unless the caller chose a `mode`, this asks for `async`.
  *
  * 2. **Poll until terminal.** Async is the right transport and the wrong
- *    ergonomics for a model: left alone it would call the render tool, get
- *    `queued`, and either give up or spin. So this polls `get_render` until the
- *    status is `completed` or `failed` and returns the finished thing, which is
- *    what the caller actually wanted.
+ *    ergonomics for a model: left alone it would get `queued` and either give
+ *    up or spin. So this polls `get_render` until the status is `completed` or
+ *    `failed` and returns the finished thing — what the hosted server, which
+ *    renders synchronously in-process, returns too. A caller who asked for
+ *    `async` explicitly gets the queued render back, as it asked.
  */
 
 import type { InvoicePdfsClient } from "../client.js";
@@ -39,13 +41,11 @@ export async function documentRender(
   args: Record<string, unknown>,
   options: { timeoutMs?: number } = {},
 ): Promise<RenderResult> {
-  const { pollUntilTerminal = true, ...callArgs } = args as {
-    pollUntilTerminal?: boolean;
-  } & Record<string, unknown>;
-
-  // Default to async without overriding a caller who asked for sync.
+  const callArgs: Record<string, unknown> = { ...args };
+  // Default to async without overriding a caller who chose a mode.
   const output = { ...((callArgs.output as Record<string, unknown>) ?? {}) };
-  if (!output.mode) output.mode = "async";
+  const chosen: boolean = Boolean(output.mode);
+  if (!chosen) output.mode = "async";
   callArgs.output = output;
 
   const first = (await client.call(
@@ -54,7 +54,7 @@ export async function documentRender(
   )) as Record<string, unknown>;
 
   const render = (first.data ?? first) as Record<string, unknown>;
-  if (!pollUntilTerminal || output.mode === "sync") return { render };
+  if (chosen) return { render };
 
   const renderId: unknown = render.id;
   if (typeof renderId !== "string") {
@@ -74,7 +74,8 @@ export async function documentRender(
         polledFor: `${Math.round(waited / 1000)}s`,
         note:
           `The render is still ${render.status} after ${Math.round(waited / 1000)}s. ` +
-          `It has not failed — call document_get_render with id ${renderId} to check again. ` +
+          `It has not failed — call documents_read with action get_render and ` +
+          `render_id ${renderId} to check again. ` +
           `Do not start another render; that adds load to the same queue.`,
       };
     }
@@ -95,27 +96,3 @@ export async function documentRender(
     Object.assign(render, current);
   }
 }
-
-/** The promoted tool's schema: the operation's own, plus the polling switch. */
-export function documentRenderSchema(): Record<string, unknown> {
-  const base = BY_ID.render_document.inputSchema as Record<string, unknown>;
-  const properties = {
-    ...(base.properties as Record<string, unknown>),
-    pollUntilTerminal: {
-      type: "boolean",
-      default: true,
-      description:
-        "Wait for the render to finish and return the completed result. " +
-        "Leave this on unless you specifically want the queued render back " +
-        "immediately to poll yourself.",
-    },
-  };
-  return { ...base, properties };
-}
-
-export const DOCUMENT_RENDER_DESCRIPTION: string =
-  `${BY_ID.render_document.description}\n\n` +
-  "This tool renders asynchronously and waits for the result, so it returns " +
-  "the finished render rather than a queued one. Rendering is CPU-bound and " +
-  "served by a single worker: prefer one call at a time over starting many " +
-  "renders in parallel.";

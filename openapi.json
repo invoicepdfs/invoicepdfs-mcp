@@ -4984,7 +4984,7 @@
           "recurring-invoices"
         ],
         "summary": "Create Recurring Invoice",
-        "description": "Set up a schedule that issues an invoice on its own every period.\n\nUse it for repeat billing \u2014 a monthly retainer, a yearly licence. It needs a\n`business_profile_id` and `customer_id`, and an `invoice_template` that\nevery issued invoice copies. The schedule starts `active`: the first\ninvoice is issued on `start_date` and then every `interval` periods of\n`frequency`, until `end_date` or `max_occurrences`. With `auto_finalize`\neach one is finalized as it is issued; otherwise it waits as a `draft`.\nPause, resume or cancel it with `recurring_transition`.\n\nReturns `data`, the schedule with its `id` (starts `rinv_`) and\n`next_occurrence_date`. The invoices it issues are ordinary documents; read\nthem with `list_generated_invoices`. An unknown profile or customer is a 404.",
+        "description": "Set up a schedule that issues an invoice on its own every period.\n\nUse it for repeat billing \u2014 a monthly retainer, a yearly licence. It needs a\n`business_profile_id` and `customer_id`, and an `invoice_template` that\nevery issued invoice copies. The schedule starts `active`: the first\ninvoice is issued on `start_date` and then every `interval` periods of\n`frequency`, until `end_date` or `max_occurrences`. With `auto_finalize`\neach one is finalized as it is issued; otherwise it waits as a `draft`.\nPause, resume or cancel it with `pause_recurring_invoice`,\n`resume_recurring_invoice` or `cancel_recurring_invoice`.\n\nReturns `data`, the schedule with its `id` (starts `rinv_`) and\n`next_occurrence_date`. The invoices it issues are ordinary documents; read\nthem with `list_generated_invoices`. An unknown profile or customer is a 404.",
         "operationId": "create_recurring_invoice",
         "security": [
           {
@@ -8582,6 +8582,7 @@
             "type": "string",
             "maxLength": 128,
             "title": "Name",
+            "description": "A label to tell keys apart in lists, up to 128 characters; it grants nothing. Defaults to `default`.",
             "default": "default",
             "examples": [
               "production"
@@ -8711,7 +8712,8 @@
           "name": {
             "type": "string",
             "maxLength": 128,
-            "title": "Name"
+            "title": "Name",
+            "description": "The key's new label, up to 128 characters. The key itself is unchanged and keeps working."
           }
         },
         "type": "object",
@@ -9247,6 +9249,7 @@
             "type": "string",
             "const": "render",
             "title": "Operation",
+            "description": "What to do with each item: `render`, the only value, makes one PDF per item.",
             "default": "render"
           },
           "items": {
@@ -9256,11 +9259,13 @@
             "type": "array",
             "maxItems": 500,
             "minItems": 1,
-            "title": "Items"
+            "title": "Items",
+            "description": "The documents to render, 1 to 500. Each one that renders becomes one PDF in the batch's ZIP, named after its `external_id`, or its item id when it has none."
           },
           "template_id": {
             "type": "string",
             "title": "Template Id",
+            "description": "The template every item renders with: a built-in id such as `tpl_modern` (the default) or one of your `ctpl_` templates. An unknown id refuses the whole batch.",
             "default": "tpl_modern"
           },
           "template_version": {
@@ -9280,7 +9285,8 @@
             ]
           },
           "output": {
-            "$ref": "#/components/schemas/BatchOutputOptions"
+            "$ref": "#/components/schemas/BatchOutputOptions",
+            "description": "How the results are packaged. Every batch currently produces a ZIP of one PDF per item; `combine` is stored but not acted on."
           }
         },
         "type": "object",
@@ -9913,6 +9919,7 @@
           "name": {
             "type": "string",
             "title": "Name",
+            "description": "A label for the profile, shown when profiles are listed; it is not printed on documents.",
             "examples": [
               "Acme Corp"
             ]
@@ -9920,6 +9927,7 @@
           "primary_color": {
             "type": "string",
             "title": "Primary Color",
+            "description": "The main brand colour as a hex value such as `#0F172A`. `#111827`, the default, counts as no colour chosen, so each template keeps its own.",
             "default": "#111827",
             "examples": [
               "#111827"
@@ -9928,6 +9936,7 @@
           "accent_color": {
             "type": "string",
             "title": "Accent Color",
+            "description": "A secondary colour for highlights, as a hex value such as `#06B6D4`. Left at `#111827`, the default, most templates use the primary colour instead.",
             "default": "#111827",
             "examples": [
               "#06B6D4"
@@ -9943,6 +9952,7 @@
               }
             ],
             "title": "Font Family",
+            "description": "A font name as a CSS font-family, such as `Inter`, tried before the template's sans-serif fallbacks. Unset keeps the template's font.",
             "examples": [
               "Inter"
             ]
@@ -9957,6 +9967,7 @@
               }
             ],
             "title": "Header Text",
+            "description": "A line of text printed at the top of the document. Unset prints none.",
             "examples": [
               "Acme Corp \u2014 Invoices"
             ]
@@ -9964,16 +9975,19 @@
           "footer_text": {
             "type": "string",
             "title": "Footer Text",
+            "description": "The footer line. `Generated by InvoicePDFs`, the default, counts as none, and that credit is added after your text unless hide_invoicepdfs_branding takes effect.",
             "default": "Generated by InvoicePDFs"
           },
           "hide_invoicepdfs_branding": {
             "type": "boolean",
             "title": "Hide Invoicepdfs Branding",
+            "description": "Drop the `Generated by InvoicePDFs` credit from the footer. Accepted on any plan but honoured only on one that allows branding removal; elsewhere it has no effect.",
             "default": false
           },
           "is_default": {
             "type": "boolean",
             "title": "Is Default",
+            "description": "true makes this the profile documents use when they name none, replacing the current default. An account's first profile becomes the default either way.",
             "default": false
           }
         },
@@ -10073,15 +10087,18 @@
         "properties": {
           "name": {
             "type": "string",
-            "title": "Name"
+            "title": "Name",
+            "description": "A label for the profile, shown when profiles are listed; it is not printed on documents."
           },
           "primary_color": {
             "type": "string",
-            "title": "Primary Color"
+            "title": "Primary Color",
+            "description": "The main brand colour as a hex value such as `#0F172A`. `#111827`, the default, counts as no colour chosen, so each template keeps its own."
           },
           "accent_color": {
             "type": "string",
-            "title": "Accent Color"
+            "title": "Accent Color",
+            "description": "A secondary colour for highlights, as a hex value such as `#06B6D4`. Left at `#111827`, the default, most templates use the primary colour instead."
           },
           "font_family": {
             "anyOf": [
@@ -10092,7 +10109,8 @@
                 "type": "null"
               }
             ],
-            "title": "Font Family"
+            "title": "Font Family",
+            "description": "A font name as a CSS font-family, such as `Inter`, tried before the template's sans-serif fallbacks. Unset keeps the template's font. null clears it."
           },
           "header_text": {
             "anyOf": [
@@ -10103,19 +10121,23 @@
                 "type": "null"
               }
             ],
-            "title": "Header Text"
+            "title": "Header Text",
+            "description": "A line of text printed at the top of the document. Unset prints none. null clears it."
           },
           "footer_text": {
             "type": "string",
-            "title": "Footer Text"
+            "title": "Footer Text",
+            "description": "The footer line. `Generated by InvoicePDFs`, the default, counts as none, and that credit is added after your text unless hide_invoicepdfs_branding takes effect."
           },
           "hide_invoicepdfs_branding": {
             "type": "boolean",
-            "title": "Hide Invoicepdfs Branding"
+            "title": "Hide Invoicepdfs Branding",
+            "description": "Drop the `Generated by InvoicePDFs` credit from the footer. Accepted on any plan but honoured only on one that allows branding removal; elsewhere it has no effect."
           },
           "is_default": {
             "type": "boolean",
-            "title": "Is Default"
+            "title": "Is Default",
+            "description": "true makes this the profile documents use when they name none, clearing the previous default. false is refused with 409: make another profile the default instead."
           }
         },
         "type": "object",
@@ -14146,6 +14168,7 @@
           "file_id": {
             "type": "string",
             "title": "File Id",
+            "description": "The `id` of a file already uploaded to this account (starts `fil_`). The attachment is a record kept with the document; the file is not added to its PDF or to emails.",
             "examples": [
               "fil_01ABC"
             ]
@@ -14160,6 +14183,7 @@
               }
             ],
             "title": "Label",
+            "description": "An optional free-text name for the attachment, returned when attachments are listed.",
             "examples": [
               "Purchase Order"
             ]
@@ -15403,6 +15427,7 @@
           "name": {
             "type": "string",
             "title": "Name",
+            "description": "A label for the sequence, shown when sequences are listed; it is not part of the numbers.",
             "examples": [
               "Default invoice sequence"
             ]
@@ -15426,6 +15451,7 @@
           "prefix": {
             "type": "string",
             "title": "Prefix",
+            "description": "Text at the start of every number, before the date part and counter, such as `INV-`.",
             "default": "INV-",
             "examples": [
               "INV-"
@@ -15434,6 +15460,7 @@
           "date_pattern": {
             "type": "string",
             "title": "Date Pattern",
+            "description": "Text between the prefix and the counter, in which `{YYYY}`, `{YY}` and `{MM}` (braces optional) become the UTC year or month the number is issued in; empty for no date part.",
             "default": "{YYYY}-",
             "examples": [
               "{YYYY}-"
@@ -15444,6 +15471,7 @@
             "maximum": 10.0,
             "minimum": 1.0,
             "title": "Padding",
+            "description": "The counter's minimum number of digits, padded with leading zeros: 5 prints 13 as `00013`.",
             "default": 5,
             "examples": [
               5
@@ -15453,6 +15481,7 @@
             "type": "integer",
             "minimum": 1.0,
             "title": "Next Number",
+            "description": "The counter the next number uses. A `yearly` or `monthly` sequence restarts at 1 at its first number in each new period, and that includes its very first number, so a start other than 1 holds only with `reset` set to `never`.",
             "default": 1,
             "examples": [
               1001
@@ -15466,6 +15495,7 @@
               "monthly"
             ],
             "title": "Reset",
+            "description": "When the counter restarts at 1: `never`, `yearly` at the first number of each UTC calendar year, or `monthly` at the first number of each UTC month.",
             "default": "yearly"
           }
         },
@@ -15537,26 +15567,31 @@
         "properties": {
           "name": {
             "type": "string",
-            "title": "Name"
+            "title": "Name",
+            "description": "A label for the sequence, shown when sequences are listed; it is not part of the numbers."
           },
           "prefix": {
             "type": "string",
-            "title": "Prefix"
+            "title": "Prefix",
+            "description": "Text at the start of every number, before the date part and counter, such as `INV-`."
           },
           "date_pattern": {
             "type": "string",
-            "title": "Date Pattern"
+            "title": "Date Pattern",
+            "description": "Text between the prefix and the counter, in which `{YYYY}`, `{YY}` and `{MM}` (braces optional) become the UTC year or month the number is issued in; empty for no date part."
           },
           "padding": {
             "type": "integer",
             "maximum": 10.0,
             "minimum": 1.0,
-            "title": "Padding"
+            "title": "Padding",
+            "description": "The counter's minimum number of digits, padded with leading zeros: 5 prints 13 as `00013`."
           },
           "next_number": {
             "type": "integer",
             "minimum": 1.0,
-            "title": "Next Number"
+            "title": "Next Number",
+            "description": "The counter the next number uses; moving it backwards can reissue a number already used. A `yearly` or `monthly` sequence that has not yet issued a number in the current period still restarts at 1 when it does."
           },
           "reset": {
             "type": "string",
@@ -15565,7 +15600,8 @@
               "yearly",
               "monthly"
             ],
-            "title": "Reset"
+            "title": "Reset",
+            "description": "When the counter restarts at 1: `never`, `yearly` at the first number of each UTC calendar year, or `monthly` at the first number of each UTC month."
           }
         },
         "type": "object",
@@ -15665,6 +15701,7 @@
           "amount": {
             "type": "string",
             "title": "Amount",
+            "description": "The amount received, as a decimal string in major units such as `53.10`. Its currency is always the invoice's, so none is sent.",
             "examples": [
               "53.10"
             ]
@@ -15673,6 +15710,7 @@
             "type": "string",
             "format": "date-time",
             "title": "Paid At",
+            "description": "When the payment was received, as an ISO 8601 date-time. Send it in UTC: a UTC offset is dropped rather than converted.",
             "examples": [
               "2026-07-17T18:30:00Z"
             ]
@@ -15687,6 +15725,7 @@
               }
             ],
             "title": "Method",
+            "description": "How it was paid, as free text such as `bank_transfer`. Recorded for your reference only.",
             "examples": [
               "bank_transfer"
             ]
@@ -15701,6 +15740,7 @@
               }
             ],
             "title": "Reference",
+            "description": "Your reference for the payment, such as a bank transaction id. Recorded for your reference only.",
             "examples": [
               "BANK-REF-10291"
             ]
@@ -15714,7 +15754,8 @@
                 "type": "null"
               }
             ],
-            "title": "Notes"
+            "title": "Notes",
+            "description": "Free-text notes kept with the payment."
           }
         },
         "type": "object",
@@ -15798,12 +15839,14 @@
         "properties": {
           "amount": {
             "type": "string",
-            "title": "Amount"
+            "title": "Amount",
+            "description": "The amount received, as a decimal string in major units such as `53.10`. Its currency is always the invoice's, so none is sent."
           },
           "paid_at": {
             "type": "string",
             "format": "date-time",
-            "title": "Paid At"
+            "title": "Paid At",
+            "description": "When the payment was received, as an ISO 8601 date-time. Send it in UTC: a UTC offset is dropped rather than converted."
           },
           "method": {
             "anyOf": [
@@ -15814,7 +15857,8 @@
                 "type": "null"
               }
             ],
-            "title": "Method"
+            "title": "Method",
+            "description": "How it was paid, as free text such as `bank_transfer`. Recorded for your reference only. null clears it."
           },
           "reference": {
             "anyOf": [
@@ -15825,7 +15869,8 @@
                 "type": "null"
               }
             ],
-            "title": "Reference"
+            "title": "Reference",
+            "description": "Your reference for the payment, such as a bank transaction id. Recorded for your reference only. null clears it."
           },
           "notes": {
             "anyOf": [
@@ -15836,7 +15881,8 @@
                 "type": "null"
               }
             ],
-            "title": "Notes"
+            "title": "Notes",
+            "description": "Free-text notes kept with the payment. null clears it."
           }
         },
         "type": "object",
@@ -16209,12 +16255,14 @@
         "properties": {
           "frequency": {
             "type": "string",
-            "title": "Frequency"
+            "title": "Frequency",
+            "description": "How often an invoice is issued: `daily`, `weekly`, `monthly`, `quarterly` or `yearly`. The occurrence already scheduled is not moved; the new rhythm counts from it."
           },
           "interval": {
             "type": "integer",
             "minimum": 1.0,
-            "title": "Interval"
+            "title": "Interval",
+            "description": "Issue every N periods of the frequency: 2 with `monthly` is every other month. Counts from the occurrence already scheduled, which is not moved."
           },
           "end_date": {
             "anyOf": [
@@ -16226,7 +16274,8 @@
                 "type": "null"
               }
             ],
-            "title": "End Date"
+            "title": "End Date",
+            "description": "An ISO 8601 date the schedule stops at: it completes after the invoice whose next date would fall after this one. Checked as each invoice is issued, so the occurrence already scheduled still goes out. null removes the end."
           },
           "max_occurrences": {
             "anyOf": [
@@ -16238,7 +16287,8 @@
                 "type": "null"
               }
             ],
-            "title": "Max Occurrences"
+            "title": "Max Occurrences",
+            "description": "Complete the schedule once this many invoices have been issued in total, counting those already issued. Checked as each invoice is issued, so the occurrence already scheduled still goes out. null removes the limit."
           },
           "numbering_sequence_id": {
             "anyOf": [
@@ -16249,14 +16299,17 @@
                 "type": "null"
               }
             ],
-            "title": "Numbering Sequence Id"
+            "title": "Numbering Sequence Id",
+            "description": "The sequence (starts `seq_`) that numbers generated invoices; null uses the account's invoice sequence. Not checked here: an id that matches no sequence also falls back to the account's invoice sequence."
           },
           "auto_finalize": {
             "type": "boolean",
-            "title": "Auto Finalize"
+            "title": "Auto Finalize",
+            "description": "true creates each generated invoice as `finalized` rather than `draft`. Nothing is emailed either way."
           },
           "invoice_template": {
-            "$ref": "#/components/schemas/InvoiceDraftRequest"
+            "$ref": "#/components/schemas/InvoiceDraftRequest",
+            "description": "The invoice each occurrence copies, replacing the stored one whole. Its number, issue date, seller and buyer are replaced every time by the schedule's own, and its due date keeps the same distance from the issue date."
           }
         },
         "type": "object",
@@ -16794,6 +16847,7 @@
           "name": {
             "type": "string",
             "title": "Name",
+            "description": "The tax name a document line takes from this rate unless the line gives its own, such as `UK VAT 20%`.",
             "examples": [
               "California sales tax"
             ]
@@ -16801,6 +16855,7 @@
           "rate": {
             "type": "string",
             "title": "Rate",
+            "description": "The rate as a percent in a decimal string: `20` is 20% and `8.375` is 8.375%, never `0.2`. A line that states its own rate uses that instead.",
             "examples": [
               "8.375"
             ]
@@ -16808,6 +16863,7 @@
           "inclusive": {
             "type": "boolean",
             "title": "Inclusive",
+            "description": "Whether the rate is already inside the unit price (true) or added on top of it (false). A line that states its own rate decides this itself.",
             "default": false
           },
           "jurisdiction": {
@@ -16820,6 +16876,7 @@
               }
             ],
             "title": "Jurisdiction",
+            "description": "A free-text label for where the rate applies, such as `US-CA`. Matched by the list search; it does not affect calculation.",
             "examples": [
               "US-CA"
             ]
@@ -16911,15 +16968,18 @@
         "properties": {
           "name": {
             "type": "string",
-            "title": "Name"
+            "title": "Name",
+            "description": "The tax name a document line takes from this rate unless the line gives its own, such as `UK VAT 20%`."
           },
           "rate": {
             "type": "string",
-            "title": "Rate"
+            "title": "Rate",
+            "description": "The rate as a percent in a decimal string: `20` is 20% and `8.375` is 8.375%, never `0.2`. A line that states its own rate uses that instead."
           },
           "inclusive": {
             "type": "boolean",
-            "title": "Inclusive"
+            "title": "Inclusive",
+            "description": "Whether the rate is already inside the unit price (true) or added on top of it (false). A line that states its own rate decides this itself."
           },
           "jurisdiction": {
             "anyOf": [
@@ -16930,11 +16990,13 @@
                 "type": "null"
               }
             ],
-            "title": "Jurisdiction"
+            "title": "Jurisdiction",
+            "description": "A free-text label for where the rate applies, such as `US-CA`. Matched by the list search; it does not affect calculation. null clears it."
           },
           "is_active": {
             "type": "boolean",
-            "title": "Is Active"
+            "title": "Is Active",
+            "description": "false retires the rate: a document line that references it is then refused with 409. Documents already stored are unaffected."
           },
           "category": {
             "anyOf": [
@@ -16944,7 +17006,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Default treatment for this rate. A line item may override it. null clears it."
           }
         },
         "type": "object",
@@ -17067,7 +17130,8 @@
             "type": "string",
             "maxLength": 256,
             "minLength": 1,
-            "title": "Name"
+            "title": "Name",
+            "description": "A name for the template, shown when templates are listed; it is not printed on documents."
           },
           "description": {
             "anyOf": [
@@ -17078,15 +17142,18 @@
                 "type": "null"
               }
             ],
-            "title": "Description"
+            "title": "Description",
+            "description": "A free-text note about the template, returned when it is read; it is not printed on documents."
           },
           "base_template_id": {
             "type": "string",
             "title": "Base Template Id",
+            "description": "The built-in design this template adjusts: `tpl_modern` (the default), `tpl_classic`, `tpl_minimal`, `tpl_bold`, `tpl_compact` or `tpl_refined`. Any other id is refused, and it cannot be changed later.",
             "default": "tpl_modern"
           },
           "config": {
-            "$ref": "#/components/schemas/TemplateConfig"
+            "$ref": "#/components/schemas/TemplateConfig",
+            "description": "Brand values the template applies wherever a document leaves its own branding at the default; a document that states a value keeps it, and a value left unset here keeps the design's own."
           }
         },
         "type": "object",
@@ -17142,7 +17209,8 @@
             "type": "string",
             "maxLength": 256,
             "minLength": 1,
-            "title": "Name"
+            "title": "Name",
+            "description": "A name for the template, shown when templates are listed; it is not printed on documents."
           },
           "description": {
             "anyOf": [
@@ -17153,10 +17221,12 @@
                 "type": "null"
               }
             ],
-            "title": "Description"
+            "title": "Description",
+            "description": "A free-text note about the template, returned when it is read; it is not printed on documents. null clears it."
           },
           "config": {
-            "$ref": "#/components/schemas/TemplateConfig"
+            "$ref": "#/components/schemas/TemplateConfig",
+            "description": "Replaces the stored brand values whole, so a value left out of it becomes unset. Documents that state their own branding keep it."
           }
         },
         "type": "object",
@@ -17198,6 +17268,7 @@
               }
             ],
             "title": "Label",
+            "description": "An optional short name for this snapshot, returned with the version.",
             "examples": [
               "Initial release"
             ]
@@ -17212,6 +17283,7 @@
               }
             ],
             "title": "Changelog",
+            "description": "An optional note on what changed in this version, returned with it.",
             "examples": [
               "Added header logo support"
             ]
@@ -17720,6 +17792,7 @@
               }
             ],
             "title": "Description",
+            "description": "A free-text note to tell endpoints apart; it is not sent with deliveries.",
             "examples": [
               "Production webhook"
             ]
@@ -17730,10 +17803,11 @@
             },
             "type": "array",
             "title": "Events",
+            "description": "Event types to deliver here, each matched exactly against an event's `type`, or `*` for every event. Names are not checked; the types sent are `document.created`, `document.finalize`, `document.sent`, `document.paid`, `document.unpaid`, `document.void`, `document.archive`, `document.restore`, `render.queued`, `render.completed`, `render.failed`, `delivery.sent`, `delivery.failed`, `batch.completed`, `batch.failed` and `recurring_invoice.invoice_generated`.",
             "examples": [
               [
-                "invoice.created",
-                "invoice.paid"
+                "document.created",
+                "document.paid"
               ]
             ]
           }
@@ -17902,7 +17976,8 @@
         "properties": {
           "url": {
             "type": "string",
-            "title": "Url"
+            "title": "Url",
+            "description": "A public https:// URL to deliver to. Private and local addresses are refused."
           },
           "description": {
             "anyOf": [
@@ -17913,18 +17988,21 @@
                 "type": "null"
               }
             ],
-            "title": "Description"
+            "title": "Description",
+            "description": "A free-text note to tell endpoints apart; it is not sent with deliveries. null clears it."
           },
           "events": {
             "items": {
               "type": "string"
             },
             "type": "array",
-            "title": "Events"
+            "title": "Events",
+            "description": "Event types to deliver here, each matched exactly against an event's `type`, or `*` for every event. Names are not checked; the types sent are `document.created`, `document.finalize`, `document.sent`, `document.paid`, `document.unpaid`, `document.void`, `document.archive`, `document.restore`, `render.queued`, `render.completed`, `render.failed`, `delivery.sent`, `delivery.failed`, `batch.completed`, `batch.failed` and `recurring_invoice.invoice_generated`. Replaces the stored list whole."
           },
           "is_active": {
             "type": "boolean",
-            "title": "Is Active"
+            "title": "Is Active",
+            "description": "false stops new events being delivered here while keeping the endpoint and its history; true resumes."
           }
         },
         "type": "object",

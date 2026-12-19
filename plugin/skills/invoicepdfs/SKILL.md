@@ -10,28 +10,49 @@ facts and pass them through. Never work out a subtotal, discount, tax or total
 yourself and type it into a field: send quantities and unit prices, and read the
 totals back from the tool's answer.
 
+## How the tools are shaped
+
+Each tool covers one area and one kind of action: `setup_read` finds customers
+and business profiles, `setup_create` adds them, `document_create` stores and
+renders documents, and so on. A tool with several operations takes `action` (an
+operation name from its description) and `params` (that operation's fields). If
+`params` is wrong, nothing runs and the error returns the exact schema: fix what
+it names and call again.
+
 ## Pick the path
 
 - **One PDF, nothing to keep:** `document_render` with the full document inline.
   It needs no customer or business profile on the account.
 - **A document to keep, number, send and mark paid:** the stored path below.
-- **Only the numbers:** `document_calculate` returns the totals without drawing
-  anything. Use it to show the user the figures before they commit.
+- **Only the numbers:** `document_check` with `calculate_document` returns the
+  totals without drawing anything. Use it to show the user the figures before
+  they commit.
 
 ## The stored path
 
-1. `business_profile_list` for the seller. If there is none, `business_profile_create`.
-2. `customer_list` for the buyer, or `customer_create`.
-3. `document_create` with the profile id, customer id, a number, an issue date, a
-   currency and the line items. It is a `draft`; `document_update` changes it.
-4. `document_transition` to `finalized` when the user is happy. After that it is a
-   record and cannot be edited.
-5. `document_render_stored` for the PDF. The link it returns is signed and expires.
-6. `document_send` emails it, with that render attached. Confirm the recipient
-   with the user first: an email cannot be recalled.
+1. `setup_read` with `list_business_profiles` for the seller, and
+   `list_customers` for the buyer, each with `search` set to a name or email.
+   If either is missing, `setup_create` with `create_business_profile` or
+   `create_customer`. Each create makes a new one, so look first.
+2. `document_create` with `create_document`: the profile id, the customer id,
+   an issue date, a currency and the line items. Leave `number` out and the
+   next one in the account's sequence is taken (`INV-0001`, `INV-0002`, …). It
+   is a `draft`;
+   `document_change` with `update_document` edits it.
+3. `document_create` with `create_document_render` for a preview, and give the
+   user the `download_url`. A draft prints as "Draft — not payable". The link is
+   signed and expires.
+4. When the user confirms, `document_issue` with `email: {"to": [...]}`. It
+   finalizes the document, renders the final PDF, emails exactly that PDF and
+   marks it sent, all or nothing. Confirm the recipients with the user first: an
+   email cannot be recalled. Read back the `payee` it returns, the account the
+   PDF asks the customer to pay into. `email: null` finalizes and renders
+   without emailing.
 
-`document_transition` also records `sent`, `paid`, `void` and `archived`.
-`document_duplicate` copies a document into a new draft to bill the same thing again.
+`document_transition` records `mark_paid`, `void_document`, `archive_document`
+and the other status moves. `document_create` with `duplicate_document` copies a
+document into a new draft to bill the same thing again; `document_deliver` with
+`send_document` emails a document that was already issued.
 
 ## Money
 
@@ -41,19 +62,21 @@ totals back from the tool's answer.
 
 ## E-invoices
 
-1. `compliance_check` against the profile the user names (Peppol BIS, XRechnung,
-   EN 16931). It answers with findings; fix exactly what they name and check again.
-2. Once it passes, `compliance_xml` for UBL or CII, or `document_render_stored`
-   with `format: facturx_pdf` for a Factur-X PDF.
+1. `document_check` with `validate_compliance` against the profile the user
+   names (Peppol BIS, XRechnung, EN 16931). It answers with findings; fix exactly
+   what they name and check again.
+2. Once it passes, `document_check` with `render_document_xml` for UBL or CII, or
+   `document_create` with `create_document_render` and `format: facturx_pdf` for
+   a Factur-X PDF of a stored document.
 
 `tax_scheme` has no default. An e-invoice needs it, and it must be `VAT`. Ask the user
 rather than assuming it.
 
 ## Anything else
 
-Every other API operation is reachable: `find_operation` describes it, then
-`call_operation` runs it if it only reads, `call_write_operation` if it changes
-something. Confirm with the user before anything that deletes.
+Branding, templates, recurring schedules, webhooks, payments, usage and API keys
+each have their own tools; their descriptions list every operation. Confirm with
+the user before anything that deletes.
 
 ## Limits
 

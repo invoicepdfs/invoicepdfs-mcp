@@ -7,7 +7,33 @@
  * here.
  */
 
-import type { Operation } from "./operations.js";
+import { FILENAME_PARAM, type Operation } from "./operations.js";
+
+/**
+ * The type an upload is sent as, from its name's extension. The hosted server
+ * holds the same table (app/mcp/executor.py), so both send the same thing.
+ */
+export const MEDIA_TYPES: Record<string, string> = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
+  svg: "image/svg+xml",
+  pdf: "application/pdf",
+  csv: "text/csv",
+  json: "application/json",
+  txt: "text/plain",
+  xml: "application/xml",
+};
+
+export function mediaTypeFor(filename: string): string {
+  const dot: number = filename.lastIndexOf(".");
+  const extension: string = dot >= 0 ? filename.slice(dot + 1).toLowerCase() : "";
+  return MEDIA_TYPES[extension] ?? "application/octet-stream";
+}
+
+const BASE64: RegExp = /^[A-Za-z0-9+/]*={0,2}$/;
 
 export interface ApiError {
   status: number;
@@ -38,9 +64,16 @@ export class InvoicePdfsClient {
       "User-Agent": this.userAgent,
     };
     const body: Record<string, unknown> = {};
+    const required: string[] =
+      ((op.inputSchema as { required?: string[] }).required) ?? [];
 
     for (const [name, value] of Object.entries(args)) {
-      if (value === undefined || value === null) continue;
+      if (value === undefined) continue;
+      // A null is "not given" -- except for a required body field, where it is
+      // the answer: `issue_document` takes `email: null` to mean "do not email".
+      if (value === null && !(op.bodyParams.includes(name) && required.includes(name))) {
+        continue;
+      }
 
       if (op.pathParams.includes(name)) {
         path = path.replace(`{${name}}`, encodeURIComponent(String(value)));
@@ -48,11 +81,10 @@ export class InvoicePdfsClient {
         query.set(name, String(value));
       } else if (op.headerParams.includes(name)) {
         headers[name] = String(value);
-      } else if (op.hasBody) {
+      } else if (op.bodyParams.includes(name) || name === FILENAME_PARAM) {
         body[name] = value;
       }
-      // An argument matching nothing is dropped rather than guessed at. The
-      // input schema came from the spec, so this means the model invented it.
+      // Anything else was refused before this was called (surface.ts resolve).
     }
 
     const url = `${this.baseUrl}${path}${query.size ? `?${query}` : ""}`;
@@ -61,13 +93,39 @@ export class InvoicePdfsClient {
     // create_document_render is the common one -- so "render with the defaults"
     // sends {}. Omitting it there produced `body: Field required` on exactly
     // the call a model is most likely to make.
-    const hasPayload: boolean = op.hasBody;
-    if (hasPayload) headers["Content-Type"] = "application/json";
+    let payload: string | FormData | undefined;
+    if (op.bodyEncoding === "multipart") {
+      const filename: string = String(body[FILENAME_PARAM] ?? "upload");
+      delete body[FILENAME_PARAM];
+      const form = new FormData();
+      for (const [name, value] of Object.entries(body)) {
+        if (op.fileParams.includes(name)) {
+          const text: string = String(value).replace(/\s+/g, "");
+          if (!BASE64.test(text) || text.length % 4 !== 0) {
+            throw Object.assign(new Error(`invalid_file: \`${name}\` is not valid base64`), {
+              apiError: {
+                status: 400,
+                code: "invalid_file",
+                message: `\`${name}\` is not valid base64`,
+              } satisfies ApiError,
+            });
+          }
+          const bytes: Buffer = Buffer.from(text, "base64");
+          form.set(name, new Blob([bytes], { type: mediaTypeFor(filename) }), filename);
+        } else {
+          form.set(name, String(value));
+        }
+      }
+      payload = form; // fetch sets the multipart Content-Type with its boundary
+    } else if (op.hasBody) {
+      headers["Content-Type"] = "application/json";
+      payload = JSON.stringify(body);
+    }
 
     const response: Response = await fetch(url, {
       method: op.method.toUpperCase(),
       headers,
-      ...(hasPayload ? { body: JSON.stringify(body) } : {}),
+      ...(payload !== undefined ? { body: payload } : {}),
     });
 
     const text: string = await response.text();

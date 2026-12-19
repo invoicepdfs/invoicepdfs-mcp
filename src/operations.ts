@@ -86,6 +86,24 @@ function localiseRefs(node: unknown): unknown {
   return out;
 }
 
+/**
+ * A file field of a multipart upload, as a model can fill it: JSON has no
+ * bytes, so they travel base64-encoded and the client sends them as a file.
+ * Same words as the hosted server (app/mcp/surface.py).
+ */
+export const BASE64_FILE: Record<string, unknown> = {
+  type: "string",
+  contentEncoding: "base64",
+  description: "The file's bytes, base64-encoded.",
+};
+export const FILENAME_PARAM = "filename";
+export const FILENAME: Record<string, unknown> = {
+  type: "string",
+  description:
+    "The file's name, such as `logo.png`. Its extension sets the file type the " +
+    "server sees, so give the real one.",
+};
+
 export interface Operation {
   operationId: string;
   method: string;
@@ -99,6 +117,10 @@ export interface Operation {
   headerParams: string[];
   hasBody: boolean;
   inputSchema: Record<string, unknown>;
+  bodyParams: string[];
+  /** "json", or "multipart" for an upload; `fileParams` are its byte fields. */
+  bodyEncoding: "json" | "multipart";
+  fileParams: string[];
 }
 
 export function buildOperations(spec: Json): Operation[] {
@@ -142,8 +164,14 @@ export function buildOperations(spec: Json): Operation[] {
       // `body`: a model fills a flat object far more reliably. A name that
       // collides with a parameter would silently overwrite it, so that throws.
       let hasBody = false;
-      const bodyRef: Json | undefined =
-        op.requestBody?.content?.["application/json"]?.schema;
+      const bodyParams: string[] = [];
+      const fileParams: string[] = [];
+      const content: Json = op.requestBody?.content ?? {};
+      const bodyEncoding: "json" | "multipart" =
+        "multipart/form-data" in content ? "multipart" : "json";
+      const bodyRef: Json | undefined = (
+        content["application/json"] ?? content["multipart/form-data"]
+      )?.schema;
       if (bodyRef) {
         hasBody = true;
         const refName: string | undefined = bodyRef.$ref?.split("/").pop();
@@ -154,9 +182,22 @@ export function buildOperations(spec: Json): Operation[] {
               `${operationId}: body property "${name}" collides with a parameter of the same name`,
             );
           }
-          properties[name] = localiseRefs(sub);
+          bodyParams.push(name);
+          const raw = sub as Json;
+          if (
+            bodyEncoding === "multipart" &&
+            ("contentMediaType" in raw || raw.format === "binary")
+          ) {
+            fileParams.push(name);
+            properties[name] = { ...BASE64_FILE };
+          } else {
+            properties[name] = localiseRefs(sub);
+          }
         }
         for (const name of bodySchema?.required ?? []) required.push(name);
+        if (fileParams.length && !(FILENAME_PARAM in properties)) {
+          properties[FILENAME_PARAM] = { ...FILENAME };
+        }
       }
 
       // A parameter that is only a `$ref` reads as untyped to a client looking
@@ -197,6 +238,9 @@ export function buildOperations(spec: Json): Operation[] {
         queryParams,
         headerParams,
         hasBody,
+        bodyParams,
+        bodyEncoding,
+        fileParams,
         inputSchema: {
           type: "object",
           properties,
