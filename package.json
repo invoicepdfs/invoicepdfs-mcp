@@ -1,6 +1,6 @@
 {
   "name": "@invoicepdfs/mcp",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "mcpName": "io.github.invoicepdfs/mcp",
   "description": "MCP server for InvoicePDFs: invoices, quotes, receipts, purchase orders and other commercial documents as PDFs and e-invoices",
   "homepage": "https://invoicepdfs.com/docs/guides/mcp/",
