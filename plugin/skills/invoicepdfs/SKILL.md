@@ -43,8 +43,8 @@ it names and call again.
    user the `download_url`. A draft prints as "Draft — not payable". The link is
    signed and expires.
 4. When the user confirms, `document_issue` with `email: {"to": [...]}`. It
-   finalizes the document, renders the final PDF, emails exactly that PDF and
-   marks it sent, all or nothing. Confirm the recipients with the user first: an
+   finalizes the document, renders the final PDF and queues an email of exactly
+   that PDF, all or nothing; the document is marked sent once the email goes. Confirm the recipients with the user first: an
    email cannot be recalled. Read back the `payee` it returns, the account the
    PDF asks the customer to pay into. `email: null` finalizes and renders
    without emailing.

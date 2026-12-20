@@ -2619,7 +2619,7 @@
           "documents"
         ],
         "summary": "Issue Document",
-        "description": "Finalize, render and email a document in one call, and mark it sent.\n\nThe one-step way to issue an invoice; the separate steps are\n`finalize_document`, `create_document_render`, `send_document` and\n`mark_sent`. Takes a `draft` or `finalized` document. `email` is\nrequired: pass the recipients (`to`, optional `cc`, `bcc`, `subject`,\n`message`) to email it, or `null` to finalize and render only. Recipients\nare not looked up from the customer. Emailing reaches a real person and\ncannot be recalled.\n\nAll of it happens or none of it does: if the render fails (a Factur-X that\nbreaks the e-invoicing rules, say) the document stays as it was. A fresh PDF\nis rendered every time and counts one render against the monthly quota, and\nthe email attaches exactly that PDF, followed by any files attached to the\ndocument (more than 20 MB of them is refused with 422). Document types with no sent state\n(credit note, quote, receipt, purchase order, delivery note) are emailed\nbut not marked sent; `steps` says what was done and what was skipped.\n\nRefused with 409 for a document already sent (use `send_document` to email\nit again), already emailed, paid, void or archived, one whose number is a\ncopy's placeholder (`-COPY`), or one another request is issuing right now.\nSend an `Idempotency-Key` to retry safely: the same key replays the first\nanswer rather than emailing twice.\n\nReturns `data`: the `document` as it now stands, the `render` with its\nsigned `download_url`, the queued `delivery` (or null), `emailed`, the\n`payee` the PDF tells the customer to pay, and `steps`. Read `payee` and\nthe recipients back to whoever asked for this before relying on it.",
+        "description": "Finalize, render and email a document in one call, and mark it sent once the email goes.\n\nThe one-step way to issue an invoice; the separate steps are\n`finalize_document`, `create_document_render`, `send_document` and\n`mark_sent`. Takes a `draft` or `finalized` document. `email` is\nrequired: pass the recipients (`to`, optional `cc`, `bcc`, `subject`,\n`message`) to email it, or `null` to finalize and render only. Recipients\nare not looked up from the customer. Emailing reaches a real person and\ncannot be recalled.\n\nAll of it happens or none of it does: if the render fails (a Factur-X that\nbreaks the e-invoicing rules, say) the document stays as it was. A fresh PDF\nis rendered every time and counts one render against the monthly quota, and\nthe email attaches exactly that PDF, followed by any files attached to the\ndocument (more than 20 MB of them is refused with 422). The email is queued\nand sent in the background, and the document is marked `sent` (firing\n`document.sent`) only once it has gone, so the answer shows it `finalized`\nand its last step `pending`. If the email fails for good, the\ndocument stays `finalized` and the delivery's `error_message` says why.\nDocument types with no sent state (credit note, quote, receipt, purchase\norder, delivery note) are emailed but never marked sent; `steps` says what\nwas done, what is pending and what was skipped.\n\nRefused with 409 for a document already sent (use `send_document` to email\nit again), already emailed, paid, void or archived, one whose number is a\ncopy's placeholder (`-COPY`), or one another request is issuing right now.\nSend an `Idempotency-Key` to retry safely: the same key replays the first\nanswer rather than emailing twice.\n\nReturns `data`: the `document` as it now stands, the `render` with its\nsigned `download_url`, the queued `delivery` (or null), `emailed`, the\n`payee` the PDF tells the customer to pay, and `steps`. Read `payee` and\nthe recipients back to whoever asked for this before relying on it.",
         "operationId": "issue_document",
         "security": [
           {
@@ -11041,6 +11041,18 @@
               }
             ],
             "title": "Sent At"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message",
+            "description": "Why the last attempt failed: on a `queued` delivery that is waiting to retry, or on a `failed` one, the reason it gave up. Null once sent."
           }
         },
         "type": "object",
@@ -12022,6 +12034,7 @@
             "type": "string",
             "enum": [
               "done",
+              "pending",
               "skipped"
             ],
             "title": "Outcome"
@@ -12036,7 +12049,7 @@
               }
             ],
             "title": "Reason",
-            "description": "Why a step was skipped."
+            "description": "Why a step was skipped, or what a `pending` one waits on: the document is marked sent when the queued email has gone out."
           }
         },
         "type": "object",
