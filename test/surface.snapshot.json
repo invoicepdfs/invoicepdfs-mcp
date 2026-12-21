@@ -1578,7 +1578,7 @@
     {
       "name": "appearance_read",
       "title": "Read branding, templates and files",
-      "description": "How documents look: branding profiles, built-in and custom templates with their versions, and uploaded files.\n\nSet `action` to one of these and put its fields in `params`:\n- `list_branding_profiles` — The looks a document can be rendered in, newest first.\n- `get_branding_profile` — One branding profile. Needs `profile_id`.\n- `list_templates` — List the built-in designs every account can render with.\n- `get_builtin_template` — One built-in template: its id, name and the options it accepts. Needs `template_id`.\n- `list_custom_templates` — Templates this account has designed, newest first. Cursor-paginated. Optional: `limit`, `cursor`.\n- `get_custom_template` — One of this account's templates. Needs `template_id`.\n- `get_template` — One built-in template: its id, name and the options it accepts. Needs `template_id`.\n- `list_template_versions` — Every published version of a custom template, newest first. Needs `template_id`.\n- `get_template_version` — One version's stored configuration. Needs `template_id`, `version`.\n- `get_file` — A stored file's metadata — name, type and size. Needs `file_id`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
+      "description": "How documents look: branding profiles, built-in and custom templates with their versions, and uploaded files.\n\nSet `action` to one of these and put its fields in `params`:\n- `list_branding_profiles` — The looks a document can be rendered in, newest first.\n- `get_branding_profile` — One branding profile. Needs `profile_id`.\n- `list_templates` — List the built-in designs every account can render with.\n- `list_custom_templates` — Templates this account has designed, newest first. Cursor-paginated. Optional: `limit`, `cursor`.\n- `get_custom_template` — One of this account's templates. Needs `template_id`.\n- `get_template` — One built-in template: its id, name and the options it accepts. Needs `template_id`.\n- `list_template_versions` — Every published version of a custom template, newest first. Needs `template_id`.\n- `get_template_version` — One version's stored configuration. Needs `template_id`, `version`.\n- `get_file` — A stored file's metadata — name, type and size. Needs `file_id`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1588,7 +1588,6 @@
               "list_branding_profiles",
               "get_branding_profile",
               "list_templates",
-              "get_builtin_template",
               "list_custom_templates",
               "get_custom_template",
               "get_template",
@@ -2137,5 +2136,92 @@
     "account_read",
     "api_keys_read",
     "reference_read"
+  ],
+  "prompts": [
+    {
+      "name": "invoice_from_receipt",
+      "title": "Invoice from a receipt",
+      "description": "Turn a receipt or a description of work into an invoice: find or add the customer, create the invoice, show a preview PDF, and email it only once you confirm the recipients.",
+      "arguments": [
+        {
+          "name": "receipt",
+          "description": "The receipt, or a description of what to invoice: items, quantities, prices, currency and dates.",
+          "required": true
+        },
+        {
+          "name": "customer",
+          "description": "Who to bill: a name or an email. Leave it out to take the buyer from the receipt.",
+          "required": false
+        }
+      ],
+      "example": "Make an invoice from this with the InvoicePDFs tools.\n\nWhat to invoice:\n2 hours of design at 90.00 USD and 1 logo file at 150.00 USD, delivered 2026-12-18.\n\nWho to bill: the buyer named in the receipt; if it names none, ask me.\n\n1. `setup_read`: `list_business_profiles` for the seller, and `list_customers` with `search` set to the buyer's name or email. If the buyer is missing, `setup_create`: `create_customer`. If there is no business profile, ask me for the seller's details and `setup_create`: `create_business_profile`.\n2. `document_create`: `create_document` with `document_type` `invoice`, both ids, the currency and dates from the receipt (ask me for any it does not give), and one line item per item with its `quantity` and `unit_price`. Leave `number` out and the next one is assigned. Do not add up anything yourself: the server computes every subtotal, discount, tax and total. Send quantities and unit prices, and read the totals from its answer.\n3. `document_create`: `create_document_render` for a preview. Give me its `download_url` and the total from the answer.\n4. Ask me who to email it to. Only after I confirm the recipients, `document_issue` with them in `email`: it finalizes the document, renders the final PDF and sends exactly that. An email cannot be recalled."
+    },
+    {
+      "name": "quote_with_discount",
+      "title": "Quote with a discount",
+      "description": "Prepare a quote for a customer with a discount on the whole quote, and give back a preview PDF and the totals the server computed.",
+      "arguments": [
+        {
+          "name": "customer",
+          "description": "Who the quote is for: a name or an email.",
+          "required": true
+        },
+        {
+          "name": "items",
+          "description": "What is quoted: each item with its quantity and unit price, and the currency.",
+          "required": true
+        },
+        {
+          "name": "discount",
+          "description": "The discount on the whole quote: a percentage such as 10%, or a fixed amount such as 50.00.",
+          "required": true
+        }
+      ],
+      "example": "Prepare a quote with the InvoicePDFs tools.\n\nFor: Northstar LLC\nItems: 10 hours of consulting at 120.00 EUR; 1 workshop at 800.00 EUR\nDiscount on the whole quote: 10%\n\n1. `setup_read`: `list_business_profiles` for the seller, and `list_customers` with `search` set to the buyer's name or email. If the buyer is missing, `setup_create`: `create_customer`. If there is no business profile, ask me for the seller's details and `setup_create`: `create_business_profile`.\n2. `document_create`: `create_document` with `document_type` `quote`, both ids, the line items with their `quantity` and `unit_price`, and the discount in `discounts`: `type` `percentage` with the percentage as `value`, or `type` `fixed` with the amount. Leave `number` out and the next quote number is assigned. Do not add up anything yourself: the server computes every subtotal, discount, tax and total. Send quantities and unit prices, and read the totals from its answer.\n3. `document_create`: `create_document_render` for a preview. Give me its `download_url`, the discount and the total from the answer.\n4. If I want it sent, ask me who to email it to. Only after I confirm the recipients, `document_issue` with them in `email`: it finalizes the document, renders the final PDF and sends exactly that. An email cannot be recalled."
+    },
+    {
+      "name": "check_einvoice",
+      "title": "Check an e-invoice",
+      "description": "Check an invoice against an e-invoicing ruleset (Peppol BIS, XRechnung or EN 16931 / Factur-X) and explain each finding. Nothing is created, sent or rendered.",
+      "arguments": [
+        {
+          "name": "document",
+          "description": "The id of a stored document, or the invoice itself as JSON.",
+          "required": true
+        },
+        {
+          "name": "profile",
+          "description": "The ruleset: peppol_bis_billing_3 (Peppol BIS Billing 3.0), xrechnung_ubl or xrechnung_cii (XRechnung 3.0), or factur_x_en16931 (EN 16931, Factur-X / ZUGFeRD).",
+          "required": true
+        }
+      ],
+      "example": "Check this invoice against an e-invoicing ruleset with the InvoicePDFs tools.\n\nInvoice: the id of a stored invoice\nRuleset: peppol_bis_billing_3\n\n1. If it is a stored document's id, `documents_read`: `get_document`, and use its `document_type` and `data`. Otherwise use the invoice as given.\n2. `document_check`: `validate_compliance` with `document_type`, `data` and `profile`. If the ruleset is not one of `peppol_bis_billing_3`, `xrechnung_ubl`, `xrechnung_cii` or `factur_x_en16931`, ask me which I mean; there is no default.\n3. Tell me whether it is `valid` and whether it was `fully_checked`. A ruleset that did not run is not a pass. For each violation give its `rule`, `severity` and `message`, and the field of the invoice to change; warnings do not make it invalid.\nChange nothing and send nothing: this is a check only."
+    },
+    {
+      "name": "monthly_recurring_invoice",
+      "title": "Monthly recurring invoice",
+      "description": "Set up an invoice that is generated every month for a customer, after you confirm the items, the start date and how long it runs.",
+      "arguments": [
+        {
+          "name": "customer",
+          "description": "Who to bill each month: a name or an email.",
+          "required": true
+        },
+        {
+          "name": "items",
+          "description": "What each invoice bills: each item with its quantity and unit price, and the currency.",
+          "required": true
+        },
+        {
+          "name": "start_date",
+          "description": "The date of the first invoice, YYYY-MM-DD.",
+          "required": true
+        }
+      ],
+      "example": "Set up a monthly invoice with the InvoicePDFs tools.\n\nBill: Northstar LLC\nEach month: 1 website hosting plan at 49.00 USD\nFirst invoice: 2027-01-01\n\n1. `setup_read`: `list_business_profiles` for the seller, and `list_customers` with `search` set to the buyer's name or email. If the buyer is missing, `setup_create`: `create_customer`. If there is no business profile, ask me for the seller's details and `setup_create`: `create_business_profile`.\n2. `document_check`: `calculate_document` to show me what each invoice will total: `data` holds the line items, the currency, the start date as `issue_date`, any `invoice_number`, and the seller and buyer by name. Nothing is created. Do not add up anything yourself: the server computes every subtotal, discount, tax and total. Send quantities and unit prices, and read the totals from its answer.\n3. Ask me whether it should stop after a number of invoices or on an end date, or run until cancelled. Confirm the items, the amount and the start date with me before creating anything.\n4. `automation_create`: `create_recurring_invoice` with both ids, `frequency` `monthly`, `start_date`, any end I gave, and `invoice_template` holding the same two ids, the start date as `issue_date`, the currency and the line items. The template needs an `invoice_number`, but every generated invoice takes the next number from the sequence instead.\n5. Tell me its `next_occurrence_date`. Each generated invoice is a draft and is not emailed; to send one, it is issued like any other invoice."
+    }
+  ],
+  "readOnlyPrompts": [
+    "check_einvoice"
   ]
 }

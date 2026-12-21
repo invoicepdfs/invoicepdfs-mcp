@@ -35,9 +35,10 @@ you before a call depends on the client and how you set it up.
 
 ## What it offers
 
-Twenty-six tools, one per product area and kind of action, covering 135 API
+Twenty-six tools, one per product area and kind of action, covering 134 API
 operations: all of them except the two file downloads (a model cannot read a
-PDF or ZIP; it gets a download link instead) and the bulk-import workflow.
+PDF or ZIP; it gets a download link instead), a duplicate of the template
+lookup, and the bulk-import workflow.
 
 | Area | Read | Create | Change | Send |
 |---|---|---|---|---|

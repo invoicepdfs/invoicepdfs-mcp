@@ -19,7 +19,17 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { BY_ID, OPERATIONS, specPath } from "../src/operations.ts";
-import { EXCLUDED, INSTRUCTIONS, READ_ONLY_POST, RISKS, TOOLS } from "../src/manifest.ts";
+import {
+  EXCLUDED,
+  INSTRUCTIONS,
+  PROMPTS,
+  READ_ONLY_POST,
+  RISKS,
+  TOOLS,
+  listedPrompt,
+  promptsFor,
+  renderPrompt,
+} from "../src/manifest.ts";
 import { DispatchError, REFERENCES, buildTools, resolve } from "../src/surface.ts";
 
 const here: string = dirname(fileURLToPath(import.meta.url));
@@ -88,7 +98,7 @@ test("every public operation is one tool's action, or excluded on purpose", () =
   for (const op of Object.keys(EXCLUDED)) assert.ok(!owners.has(op), `${op} excluded and offered`);
   const orphans = [...pub.keys()].filter((op) => !owners.has(op) && !(op in EXCLUDED)).sort();
   assert.deepEqual(orphans, [], `public operations with no tool: ${orphans}`);
-  assert.equal(owners.size, 135);
+  assert.equal(owners.size, 134);
 });
 
 test("twenty-six tools, under the smallest client cap, and no generic executor", () => {
@@ -244,4 +254,32 @@ test("the version advertised over MCP is the package's", () => {
       "stale the first time `npm version` runs.",
   );
   assert.match(source, /instructions: INSTRUCTIONS/, "the server must send its instructions");
+});
+
+test("this server offers exactly the prompts the hosted one does", () => {
+  const snapshot = JSON.parse(readFileSync(join(here, "surface.snapshot.json"), "utf8")) as {
+    prompts: Array<Record<string, unknown>>;
+    readOnlyPrompts: string[];
+  };
+  const ours = PROMPTS.map((p) => ({
+    ...JSON.parse(JSON.stringify(listedPrompt(p))),
+    example: renderPrompt(
+      p,
+      Object.fromEntries(p.arguments.filter((a) => a.required).map((a) => [a.name, a.example])),
+    ),
+  }));
+  assert.deepEqual(ours, snapshot.prompts);
+  assert.deepEqual(
+    promptsFor(true).map((p) => p.name),
+    snapshot.readOnlyPrompts,
+  );
+});
+
+test("a prompt fills its arguments once, and refuses a missing required one", () => {
+  const receipt = PROMPTS.find((p) => p.name === "invoice_from_receipt");
+  assert.ok(receipt);
+  const text: string = renderPrompt(receipt, { receipt: "1 mug at 9.00 {customer}" });
+  assert.ok(text.includes("1 mug at 9.00 {customer}"));
+  assert.ok(text.includes("the buyer named in the receipt"));
+  assert.throws(() => renderPrompt(receipt, { customer: "Northstar" }), /needs 'receipt'/);
 });

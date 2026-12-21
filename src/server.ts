@@ -19,12 +19,25 @@ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
   CallToolRequestSchema,
+  ErrorCode,
+  GetPromptRequestSchema,
+  ListPromptsRequestSchema,
   ListToolsRequestSchema,
+  McpError,
   type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
 
 import { InvoicePdfsClient, describeError } from "./client.js";
-import { INSTRUCTIONS, TOOLS, type ToolSpec } from "./manifest.js";
+import {
+  INSTRUCTIONS,
+  PromptArgumentError,
+  listedPrompt,
+  TOOLS,
+  promptsFor,
+  renderPrompt,
+  type PromptSpec,
+  type ToolSpec,
+} from "./manifest.js";
 import { DispatchError, buildTools, resolve, schemaHelp } from "./surface.js";
 import { documentRender } from "./tools/documentRender.js";
 
@@ -86,10 +99,36 @@ async function main(): Promise<void> {
 
   const server = new Server(
     { name: "invoicepdfs", version: packageVersion() },
-    { capabilities: { tools: {} }, instructions: INSTRUCTIONS },
+    { capabilities: { tools: {}, prompts: {} }, instructions: INSTRUCTIONS },
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools }));
+
+  const prompts = new Map<string, PromptSpec>(promptsFor(readOnly).map((p) => [p.name, p]));
+
+  server.setRequestHandler(ListPromptsRequestSchema, async () => ({
+    prompts: [...prompts.values()].map(listedPrompt),
+  }));
+
+  server.setRequestHandler(GetPromptRequestSchema, async (request) => {
+    const spec: PromptSpec | undefined = prompts.get(request.params.name);
+    if (!spec) {
+      throw new McpError(ErrorCode.InvalidParams, `No prompt named '${request.params.name}'.`);
+    }
+    let text: string;
+    try {
+      text = renderPrompt(spec, request.params.arguments ?? {});
+    } catch (err) {
+      if (err instanceof PromptArgumentError) {
+        throw new McpError(ErrorCode.InvalidParams, err.message);
+      }
+      throw err;
+    }
+    return {
+      description: spec.description,
+      messages: [{ role: "user" as const, content: { type: "text" as const, text } }],
+    };
+  });
 
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const name: string = request.params.name;

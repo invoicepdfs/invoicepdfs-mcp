@@ -50,11 +50,39 @@ interface ManifestTool {
   actions: string[];
 }
 
+export interface PromptArgument {
+  name: string;
+  description: string;
+  required: boolean;
+  /** Stands in for an optional argument left out. */
+  ifMissing?: string;
+  /** Used by the tests only; never sent to a client. */
+  example: string;
+}
+
+interface ManifestPrompt {
+  title: string;
+  description: string;
+  tools: string[];
+  arguments: PromptArgument[];
+  lines: string[];
+}
+
+export interface PromptSpec {
+  name: string;
+  title: string;
+  description: string;
+  tools: string[];
+  arguments: PromptArgument[];
+  text: string;
+}
+
 interface Manifest {
   instructions: string;
   risks: Record<RiskName, Risk>;
   readOnlyPost: string[];
   tools: Record<string, ManifestTool>;
+  prompts: Record<string, ManifestPrompt>;
   excluded: Record<string, string>;
 }
 
@@ -101,3 +129,56 @@ export const READ_ONLY_POST: ReadonlySet<string> = new Set(manifest.readOnlyPost
 
 /** Public operations deliberately offered as no tool, with the reason. */
 export const EXCLUDED: Record<string, string> = manifest.excluded;
+
+/** Every prompt, in manifest order. */
+export const PROMPTS: PromptSpec[] = Object.entries(manifest.prompts).map(([name, p]) => ({
+  name,
+  title: p.title,
+  description: p.description,
+  tools: p.tools,
+  arguments: p.arguments,
+  text: p.lines.join("\n"),
+}));
+
+/** Prompts that name only read tools: the ones a read-only server offers. */
+export function promptsFor(readOnly: boolean): PromptSpec[] {
+  return PROMPTS.filter(
+    (p) => !readOnly || p.tools.every((t) => manifest.tools[t]?.risk === "read"),
+  );
+}
+
+export class PromptArgumentError extends Error {}
+
+/**
+ * The prompt's text with the caller's arguments in place, in one pass, so a
+ * value that itself contains `{name}` is left as written.
+ */
+export function renderPrompt(spec: PromptSpec, args: Record<string, string | undefined>): string {
+  const values: Record<string, string> = {};
+  for (const arg of spec.arguments) {
+    const given: string = (args[arg.name] ?? "").trim();
+    if (!given && arg.required) {
+      throw new PromptArgumentError(
+        `Prompt '${spec.name}' needs '${arg.name}': ${arg.description}`,
+      );
+    }
+    values[arg.name] = given || (arg.ifMissing ?? "");
+  }
+  return spec.text.replace(/\{(\w+)\}/g, (match: string, key: string) =>
+    Object.hasOwn(values, key) ? values[key] : match,
+  );
+}
+
+/** A prompt as `prompts/list` shows it: no examples, no tool list. */
+export function listedPrompt(spec: PromptSpec) {
+  return {
+    name: spec.name,
+    title: spec.title,
+    description: spec.description,
+    arguments: spec.arguments.map((a) => ({
+      name: a.name,
+      description: a.description,
+      required: a.required,
+    })),
+  };
+}

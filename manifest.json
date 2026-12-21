@@ -181,7 +181,6 @@
         "list_branding_profiles",
         "get_branding_profile",
         "list_templates",
-        "get_builtin_template",
         "list_custom_templates",
         "get_custom_template",
         "get_template",
@@ -356,9 +355,169 @@
       ]
     }
   },
+  "$promptsComment": "MCP prompts: a workflow a client offers its user by name, served by both servers. `{argument}` in `lines` is replaced by the caller's value, or by the argument's `ifMissing` when an optional one is left out; `example` is used by the tests only and never sent. `tools` lists every tool the text names: each must be on the surface an OAuth sign-in sees, and a prompt is served on a read-only endpoint only when all of its tools are read tools.",
+  "prompts": {
+    "invoice_from_receipt": {
+      "title": "Invoice from a receipt",
+      "description": "Turn a receipt or a description of work into an invoice: find or add the customer, create the invoice, show a preview PDF, and email it only once you confirm the recipients.",
+      "tools": [
+        "setup_read",
+        "setup_create",
+        "document_create",
+        "document_issue"
+      ],
+      "arguments": [
+        {
+          "name": "receipt",
+          "description": "The receipt, or a description of what to invoice: items, quantities, prices, currency and dates.",
+          "required": true,
+          "example": "2 hours of design at 90.00 USD and 1 logo file at 150.00 USD, delivered 2026-12-18."
+        },
+        {
+          "name": "customer",
+          "description": "Who to bill: a name or an email. Leave it out to take the buyer from the receipt.",
+          "required": false,
+          "ifMissing": "the buyer named in the receipt; if it names none, ask me",
+          "example": "Northstar LLC"
+        }
+      ],
+      "lines": [
+        "Make an invoice from this with the InvoicePDFs tools.",
+        "",
+        "What to invoice:",
+        "{receipt}",
+        "",
+        "Who to bill: {customer}.",
+        "",
+        "1. `setup_read`: `list_business_profiles` for the seller, and `list_customers` with `search` set to the buyer's name or email. If the buyer is missing, `setup_create`: `create_customer`. If there is no business profile, ask me for the seller's details and `setup_create`: `create_business_profile`.",
+        "2. `document_create`: `create_document` with `document_type` `invoice`, both ids, the currency and dates from the receipt (ask me for any it does not give), and one line item per item with its `quantity` and `unit_price`. Leave `number` out and the next one is assigned. Do not add up anything yourself: the server computes every subtotal, discount, tax and total. Send quantities and unit prices, and read the totals from its answer.",
+        "3. `document_create`: `create_document_render` for a preview. Give me its `download_url` and the total from the answer.",
+        "4. Ask me who to email it to. Only after I confirm the recipients, `document_issue` with them in `email`: it finalizes the document, renders the final PDF and sends exactly that. An email cannot be recalled."
+      ]
+    },
+    "quote_with_discount": {
+      "title": "Quote with a discount",
+      "description": "Prepare a quote for a customer with a discount on the whole quote, and give back a preview PDF and the totals the server computed.",
+      "tools": [
+        "setup_read",
+        "setup_create",
+        "document_create",
+        "document_issue"
+      ],
+      "arguments": [
+        {
+          "name": "customer",
+          "description": "Who the quote is for: a name or an email.",
+          "required": true,
+          "example": "Northstar LLC"
+        },
+        {
+          "name": "items",
+          "description": "What is quoted: each item with its quantity and unit price, and the currency.",
+          "required": true,
+          "example": "10 hours of consulting at 120.00 EUR; 1 workshop at 800.00 EUR"
+        },
+        {
+          "name": "discount",
+          "description": "The discount on the whole quote: a percentage such as 10%, or a fixed amount such as 50.00.",
+          "required": true,
+          "example": "10%"
+        }
+      ],
+      "lines": [
+        "Prepare a quote with the InvoicePDFs tools.",
+        "",
+        "For: {customer}",
+        "Items: {items}",
+        "Discount on the whole quote: {discount}",
+        "",
+        "1. `setup_read`: `list_business_profiles` for the seller, and `list_customers` with `search` set to the buyer's name or email. If the buyer is missing, `setup_create`: `create_customer`. If there is no business profile, ask me for the seller's details and `setup_create`: `create_business_profile`.",
+        "2. `document_create`: `create_document` with `document_type` `quote`, both ids, the line items with their `quantity` and `unit_price`, and the discount in `discounts`: `type` `percentage` with the percentage as `value`, or `type` `fixed` with the amount. Leave `number` out and the next quote number is assigned. Do not add up anything yourself: the server computes every subtotal, discount, tax and total. Send quantities and unit prices, and read the totals from its answer.",
+        "3. `document_create`: `create_document_render` for a preview. Give me its `download_url`, the discount and the total from the answer.",
+        "4. If I want it sent, ask me who to email it to. Only after I confirm the recipients, `document_issue` with them in `email`: it finalizes the document, renders the final PDF and sends exactly that. An email cannot be recalled."
+      ]
+    },
+    "check_einvoice": {
+      "title": "Check an e-invoice",
+      "description": "Check an invoice against an e-invoicing ruleset (Peppol BIS, XRechnung or EN 16931 / Factur-X) and explain each finding. Nothing is created, sent or rendered.",
+      "tools": [
+        "documents_read",
+        "document_check"
+      ],
+      "arguments": [
+        {
+          "name": "document",
+          "description": "The id of a stored document, or the invoice itself as JSON.",
+          "required": true,
+          "example": "the id of a stored invoice"
+        },
+        {
+          "name": "profile",
+          "description": "The ruleset: peppol_bis_billing_3 (Peppol BIS Billing 3.0), xrechnung_ubl or xrechnung_cii (XRechnung 3.0), or factur_x_en16931 (EN 16931, Factur-X / ZUGFeRD).",
+          "required": true,
+          "example": "peppol_bis_billing_3"
+        }
+      ],
+      "lines": [
+        "Check this invoice against an e-invoicing ruleset with the InvoicePDFs tools.",
+        "",
+        "Invoice: {document}",
+        "Ruleset: {profile}",
+        "",
+        "1. If it is a stored document's id, `documents_read`: `get_document`, and use its `document_type` and `data`. Otherwise use the invoice as given.",
+        "2. `document_check`: `validate_compliance` with `document_type`, `data` and `profile`. If the ruleset is not one of `peppol_bis_billing_3`, `xrechnung_ubl`, `xrechnung_cii` or `factur_x_en16931`, ask me which I mean; there is no default.",
+        "3. Tell me whether it is `valid` and whether it was `fully_checked`. A ruleset that did not run is not a pass. For each violation give its `rule`, `severity` and `message`, and the field of the invoice to change; warnings do not make it invalid.",
+        "Change nothing and send nothing: this is a check only."
+      ]
+    },
+    "monthly_recurring_invoice": {
+      "title": "Monthly recurring invoice",
+      "description": "Set up an invoice that is generated every month for a customer, after you confirm the items, the start date and how long it runs.",
+      "tools": [
+        "setup_read",
+        "setup_create",
+        "document_check",
+        "automation_create"
+      ],
+      "arguments": [
+        {
+          "name": "customer",
+          "description": "Who to bill each month: a name or an email.",
+          "required": true,
+          "example": "Northstar LLC"
+        },
+        {
+          "name": "items",
+          "description": "What each invoice bills: each item with its quantity and unit price, and the currency.",
+          "required": true,
+          "example": "1 website hosting plan at 49.00 USD"
+        },
+        {
+          "name": "start_date",
+          "description": "The date of the first invoice, YYYY-MM-DD.",
+          "required": true,
+          "example": "2027-01-01"
+        }
+      ],
+      "lines": [
+        "Set up a monthly invoice with the InvoicePDFs tools.",
+        "",
+        "Bill: {customer}",
+        "Each month: {items}",
+        "First invoice: {start_date}",
+        "",
+        "1. `setup_read`: `list_business_profiles` for the seller, and `list_customers` with `search` set to the buyer's name or email. If the buyer is missing, `setup_create`: `create_customer`. If there is no business profile, ask me for the seller's details and `setup_create`: `create_business_profile`.",
+        "2. `document_check`: `calculate_document` to show me what each invoice will total: `data` holds the line items, the currency, the start date as `issue_date`, any `invoice_number`, and the seller and buyer by name. Nothing is created. Do not add up anything yourself: the server computes every subtotal, discount, tax and total. Send quantities and unit prices, and read the totals from its answer.",
+        "3. Ask me whether it should stop after a number of invoices or on an end date, or run until cancelled. Confirm the items, the amount and the start date with me before creating anything.",
+        "4. `automation_create`: `create_recurring_invoice` with both ids, `frequency` `monthly`, `start_date`, any end I gave, and `invoice_template` holding the same two ids, the start date as `issue_date`, the currency and the line items. The template needs an `invoice_number`, but every generated invoice takes the next number from the sequence instead.",
+        "5. Tell me its `next_occurrence_date`. Each generated invoice is a draft and is not emailed; to send one, it is issued like any other invoice."
+      ]
+    }
+  },
   "$excludedComment": "Public operations deliberately not offered as tools, with the reason. Every public operation is either an action of exactly one tool or listed here; tests on both sides check it.",
   "excluded": {
     "download_render": "Answers with PDF bytes, which a model cannot read; `get_render` returns the signed `download_url` a person opens instead.",
-    "download_batch": "Answers with a ZIP archive, which a model cannot read."
+    "download_batch": "Answers with a ZIP archive, which a model cannot read.",
+    "get_builtin_template": "Returns exactly what `get_template` returns, and `appearance_read` offers that."
   }
 }
