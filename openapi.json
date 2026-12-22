@@ -10046,6 +10046,50 @@
           },
           "total": {
             "$ref": "#/components/schemas/Money"
+          },
+          "gross_subtotal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Line amounts at list price, before any discount: what the PDF's subtotal shows. With these a client can lay out a summary as the PDF does: gross_subtotal - printed_discount_total + exclusive_tax_total + shipping_total == total for documents calculated under the current rules; a document stored before them reports what its PDF printed, which on prices that include tax did not always add up. Null where the figures were not kept, such as on a stored render."
+          },
+          "printed_discount_total": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the PDF prints as the discount: every discount, per-line and document-level, as it came off the printed amounts. On prices that include tax that is what came off the price paid (a 5.00 voucher is 5.00), while `discount_total` is the same discount net of tax, as the e-invoice states it; on prices without tax the two are equal. With these a client can lay out a summary as the PDF does: gross_subtotal - printed_discount_total + exclusive_tax_total + shipping_total == total for documents calculated under the current rules; a document stored before them reports what its PDF printed, which on prices that include tax did not always add up. Null where the figures were not kept, such as on a stored render."
+          },
+          "exclusive_tax_total": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tax added on top of the prices, which the PDF adds up to reach the total. With these a client can lay out a summary as the PDF does: gross_subtotal - printed_discount_total + exclusive_tax_total + shipping_total == total for documents calculated under the current rules; a document stored before them reports what its PDF printed, which on prices that include tax did not always add up. Null where the figures were not kept, such as on a stored render."
+          },
+          "inclusive_tax_total": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tax already inside the prices, which the PDF states ('Includes VAT') and does not add. With these a client can lay out a summary as the PDF does: gross_subtotal - printed_discount_total + exclusive_tax_total + shipping_total == total for documents calculated under the current rules; a document stored before them reports what its PDF printed, which on prices that include tax did not always add up. Null where the figures were not kept, such as on a stored render."
           }
         },
         "type": "object",
@@ -14192,6 +14236,39 @@
                 "type": "null"
               }
             ]
+          },
+          "printed_discount_total": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MoneyOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the PDF prints as the discount: every discount, per-line and document-level, as it came off the printed amounts. On prices that include tax that is what came off the price paid (a 5.00 voucher is 5.00), while `discount_total` is the same discount net of tax, as the e-invoice states it; on prices without tax the two are equal. Recomputed from the stored data under the rules the document was made by. gross_subtotal - printed_discount_total + exclusive_tax_total + shipping_total == total for documents calculated under the current rules; a document stored before them reports what its PDF printed, which on prices that include tax did not always add up. When `totals_drift` is set these describe `recomputed_total`, not `total`. Null where the figures were not kept, such as when the stored data cannot be read."
+          },
+          "exclusive_tax_total": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MoneyOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tax added on top of the prices, which the PDF adds up to reach the total. Recomputed from the stored data under the rules the document was made by. gross_subtotal - printed_discount_total + exclusive_tax_total + shipping_total == total for documents calculated under the current rules; a document stored before them reports what its PDF printed, which on prices that include tax did not always add up. When `totals_drift` is set these describe `recomputed_total`, not `total`. Null where the figures were not kept, such as when the stored data cannot be read."
+          },
+          "inclusive_tax_total": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MoneyOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tax already inside the prices, which the PDF states ('Includes VAT') and does not add. Recomputed from the stored data under the rules the document was made by. gross_subtotal - printed_discount_total + exclusive_tax_total + shipping_total == total for documents calculated under the current rules; a document stored before them reports what its PDF printed, which on prices that include tax did not always add up. When `totals_drift` is set these describe `recomputed_total`, not `total`. Null where the figures were not kept, such as when the stored data cannot be read."
           }
         },
         "type": "object",
