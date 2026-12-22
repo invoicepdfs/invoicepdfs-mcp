@@ -162,6 +162,7 @@
                 ]
               }
             },
+            "additionalProperties": false,
             "type": "object",
             "required": [
               "value"
@@ -446,6 +447,7 @@
                 "title": "Taxes"
               }
             },
+            "additionalProperties": false,
             "type": "object",
             "required": [
               "name",
@@ -487,6 +489,7 @@
                 "description": "How this tax is treated — required for e-invoicing formats, which keep zero-rated, exempt and reverse-charge in separate VAT groups."
               }
             },
+            "additionalProperties": false,
             "type": "object",
             "required": [
               "name",
@@ -1045,6 +1048,7 @@
                 ]
               }
             },
+            "additionalProperties": false,
             "type": "object",
             "required": [
               "code"

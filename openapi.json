@@ -11660,6 +11660,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "value"
@@ -12158,6 +12159,7 @@
             "title": "Taxes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -12199,6 +12201,7 @@
             "description": "How this tax is treated \u2014 required for e-invoicing formats, which keep zero-rated, exempt and reverse-charge in separate VAT groups."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -13598,6 +13601,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "value"
@@ -13933,6 +13937,7 @@
             "title": "Taxes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -14002,6 +14007,7 @@
             "description": "How this tax is treated \u2014 required for e-invoicing formats, which keep zero-rated, exempt and reverse-charge in separate VAT groups."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "InvoiceLineItemTaxInput"
       },
@@ -14372,6 +14378,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "value"
@@ -14439,6 +14446,7 @@
             "description": "How this tax is treated \u2014 required for e-invoicing formats, which keep zero-rated, exempt and reverse-charge in separate VAT groups."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "LineItemTaxInput"
       },
@@ -15822,6 +15830,7 @@
             "title": "Taxes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -15977,6 +15986,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "code"
