@@ -15209,7 +15209,7 @@
               }
             ],
             "title": "Country",
-            "description": "ISO 3166-1 alpha-2 code: two capital letters, `US`, `GB`, `DE`. A country name is refused. `GET /api/v1/reference/countries` lists all 249.",
+            "description": "ISO 3166-1 alpha-2 code, such as `US`, `GB`, `DE`, or a name ISO 3166-1 gives the country (`United States`). Case is ignored; the code is what is stored. `GET /api/v1/reference/countries` lists all 249.",
             "examples": [
               "US"
             ]
