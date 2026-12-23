@@ -151,7 +151,9 @@ export class PromptArgumentError extends Error {}
 
 /**
  * The prompt's text with the caller's arguments in place, in one pass, so a
- * value that itself contains `{name}` is left as written.
+ * value that itself contains `{name}` is left as written. A fence line grows
+ * past the longest run of backticks in any value, so a value cannot close the
+ * fence it sits in.
  */
 export function renderPrompt(spec: PromptSpec, args: Record<string, string | undefined>): string {
   const values: Record<string, string> = {};
@@ -164,7 +166,14 @@ export function renderPrompt(spec: PromptSpec, args: Record<string, string | und
     }
     values[arg.name] = given || (arg.ifMissing ?? "");
   }
-  return spec.text.replace(/\{(\w+)\}/g, (match: string, key: string) =>
+  const longest: number = Math.max(
+    0,
+    ...Object.values(values).flatMap((value: string) =>
+      (value.match(/`+/g) ?? []).map((run: string) => run.length),
+    ),
+  );
+  const text: string = spec.text.replace(/^```$/gm, "`".repeat(Math.max(3, longest + 1)));
+  return text.replace(/\{(\w+)\}/g, (match: string, key: string) =>
     Object.hasOwn(values, key) ? values[key] : match,
   );
 }
