@@ -187,5 +187,11 @@ export function describeError(err: unknown): string {
       `request itself.${detail}`
     );
   }
+  if (apiError.code === "email_not_verified") {
+    return (
+      `Email not verified (403): ${apiError.message} Retrying will not help until the ` +
+      `account holder has done that, so tell them.${detail}`
+    );
+  }
   return `${apiError.code} (HTTP ${apiError.status}): ${apiError.message}${detail}`;
 }

@@ -234,3 +234,29 @@ test("a body-less operation sends no body", async () => {
   assert.equal(bodies[0], "", "a body-less operation should send nothing");
   assert.equal(bodies[1], "{}", "a defaulted body should still be sent");
 });
+
+test("an unverified account is told to verify, not to retry", async () => {
+  respond = () => ({
+    status: 403,
+    body: JSON.stringify({
+      error: {
+        code: "email_not_verified",
+        message:
+          "This account's email address is not verified. Sign in at " +
+          "https://invoicepdfs.com/ui/login to get a verification link, then try again.",
+      },
+    }),
+  });
+
+  let message = "";
+  try {
+    await client().call(BY_ID.list_documents, { limit: 1 });
+    assert.fail("a 403 should not resolve");
+  } catch (err) {
+    message = describeError(err);
+  }
+
+  assert.ok(message.startsWith("Email not verified (403): "), message);
+  assert.ok(message.includes("https://invoicepdfs.com/ui/login"), message);
+  assert.ok(message.includes("Retrying will not help"), message);
+});
