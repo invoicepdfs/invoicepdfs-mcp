@@ -1928,7 +1928,7 @@
     {
       "name": "webhooks_deliver",
       "title": "Send webhook calls",
-      "description": "Call a webhook endpoint now: send a test event, or retry a failed delivery. Both reach the receiver's server.\n\nSet `action` to one of these and put its fields in `params`:\n- `test_webhook_endpoint` — Send a test event to this endpoint. Needs `endpoint_id`.\n- `retry_webhook_delivery` — Send a failed or pending webhook delivery again, immediately. Needs `delivery_id`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
+      "description": "Call a webhook endpoint now: send a test event, or retry a failed delivery. Both reach the receiver's server.\n\nSet `action` to one of these and put its fields in `params`:\n- `test_webhook_endpoint` — Send a test event to this endpoint. Needs `endpoint_id`.\n- `retry_webhook_delivery` — Send a pending, retrying or failed webhook delivery again, immediately. Needs `delivery_id`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
       "inputSchema": {
         "type": "object",
         "properties": {
