@@ -2872,7 +2872,7 @@
           "documents"
         ],
         "summary": "Render Document",
-        "description": "Render a document supplied inline to a PDF, without saving the document.\n\nUse it when you hold the document yourself: pass the whole document \u2014 seller,\nbuyer, line items \u2014 in `data` and the design in `template`, with no\ncustomer, business profile or stored document needed. To render a document\nstored here, use `create_document_render`. Each call counts one render\nagainst the monthly quota; at the limit it is refused with 429\n`quota_exceeded`. Check a body first with `validate_document` or\n`calculate_document`, which cost nothing.\n\nReturns JSON with the render's `id`, `status`, `download_url` \u2014 signed, so\nit needs no API key \u2014 and `expires_at`. Ask for the PDF bytes instead with\n`output.delivery: \"binary\"` or `Accept: application/pdf`. Invalid input is a\n422 naming the field.",
+        "description": "Render a document supplied inline to a PDF, without saving the document.\n\nUse it when you hold the document yourself: pass the whole document \u2014 seller,\nbuyer, line items \u2014 in `data` and the design in `template`, with no\ncustomer, business profile or stored document needed. To render a document\nstored here, use `create_document_render`. `seller` and `buyer` keep their\nmeaning on every type: a `purchase_order` is issued by its `buyer` and sent\nto its `seller`, the supplier. Each call counts one render\nagainst the monthly quota; at the limit it is refused with 429\n`quota_exceeded`. Check a body first with `validate_document` or\n`calculate_document`, which cost nothing.\n\nReturns JSON with the render's `id`, `status`, `download_url` \u2014 signed, so\nit needs no API key \u2014 and `expires_at`. Ask for the PDF bytes instead with\n`output.delivery: \"binary\"` or `Accept: application/pdf`. Invalid input is a\n422 naming the field.",
         "operationId": "render_document",
         "security": [
           {
@@ -11448,7 +11448,7 @@
           "business_profile_id": {
             "type": "string",
             "title": "Business Profile Id",
-            "description": "The `id` of the business profile to issue as (starts `biz_`): the seller printed on the document. An id not on your account is refused with 404.",
+            "description": "The `id` of the business profile to issue as (starts `biz_`): the seller printed on the document, or the buyer on a `purchase_order`, which you send to a supplier. An id not on your account is refused with 404.",
             "examples": [
               "biz_01ABC"
             ]
@@ -11456,7 +11456,7 @@
           "customer_id": {
             "type": "string",
             "title": "Customer Id",
-            "description": "The `id` of the stored customer to bill (starts `cus_`): the buyer printed on the document, with their billing address. An id not on your account is refused with 404.",
+            "description": "The `id` of the stored customer the document is addressed to (starts `cus_`): the buyer printed on the document, with their billing address, or the supplier on a `purchase_order`. An id not on your account is refused with 404.",
             "examples": [
               "cus_01XYZ"
             ]
@@ -11751,10 +11751,12 @@
             ]
           },
           "seller": {
-            "$ref": "#/components/schemas/DocumentPartyInput"
+            "$ref": "#/components/schemas/DocumentPartyInput",
+            "description": "The party selling, whoever issues the document. On a `purchase_order` that is the supplier the order is sent to, printed as the Supplier."
           },
           "buyer": {
-            "$ref": "#/components/schemas/DocumentPartyInput"
+            "$ref": "#/components/schemas/DocumentPartyInput",
+            "description": "The party buying. Printed under Bill to, except on a `purchase_order`, which the buyer issues: there it heads the page as the Buyer."
           },
           "ship_to": {
             "anyOf": [
@@ -12675,7 +12677,7 @@
               }
             ],
             "title": "Business Profile Id",
-            "description": "The `id` of the business profile to issue as (starts `biz_`): the seller printed on the document. An id not on your account is refused with 404."
+            "description": "The `id` of the business profile to issue as (starts `biz_`): the seller printed on the document, or the buyer on a `purchase_order`, which you send to a supplier. An id not on your account is refused with 404."
           },
           "customer_id": {
             "anyOf": [
@@ -12687,7 +12689,7 @@
               }
             ],
             "title": "Customer Id",
-            "description": "The `id` of the stored customer to bill (starts `cus_`): the buyer printed on the document, with their billing address. An id not on your account is refused with 404."
+            "description": "The `id` of the stored customer the document is addressed to (starts `cus_`): the buyer printed on the document, with their billing address, or the supplier on a `purchase_order`. An id not on your account is refused with 404."
           },
           "source_document_id": {
             "anyOf": [

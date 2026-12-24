@@ -4,7 +4,7 @@
     {
       "name": "document_render",
       "title": "Render a PDF",
-      "description": "Render a document supplied inline to a PDF, without saving the document.\n\nUse it when you hold the document yourself: pass the whole document — seller,\nbuyer, line items — in `data` and the design in `template`, with no\ncustomer, business profile or stored document needed. To render a document\nstored here, use `document_create` action `create_document_render`. Each call counts one render\nagainst the monthly quota; at the limit it is refused with 429\n`quota_exceeded`. Check a body first with `document_check` action `validate_document` or\n`document_check` action `calculate_document`, which cost nothing.\n\nReturns JSON with the render's `id`, `status`, `download_url` — signed, so\nit needs no API key — and `expires_at`. Ask for the PDF bytes instead with\n`output.delivery: \"binary\"` or `Accept: application/pdf`. Invalid input is a\n422 naming the field.\n\nThe answer is the finished render with its signed `download_url`. Rendering is CPU-bound: prefer one render at a time over many in parallel.",
+      "description": "Render a document supplied inline to a PDF, without saving the document.\n\nUse it when you hold the document yourself: pass the whole document — seller,\nbuyer, line items — in `data` and the design in `template`, with no\ncustomer, business profile or stored document needed. To render a document\nstored here, use `document_create` action `create_document_render`. `seller` and `buyer` keep their\nmeaning on every type: a `purchase_order` is issued by its `buyer` and sent\nto its `seller`, the supplier. Each call counts one render\nagainst the monthly quota; at the limit it is refused with 429\n`quota_exceeded`. Check a body first with `document_check` action `validate_document` or\n`document_check` action `calculate_document`, which cost nothing.\n\nReturns JSON with the render's `id`, `status`, `download_url` — signed, so\nit needs no API key — and `expires_at`. Ask for the PDF bytes instead with\n`output.delivery: \"binary\"` or `Accept: application/pdf`. Invalid input is a\n422 naming the field.\n\nThe answer is the finished render with its signed `download_url`. Rendering is CPU-bound: prefer one render at a time over many in parallel.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -209,10 +209,12 @@
                 ]
               },
               "seller": {
-                "$ref": "#/$defs/DocumentPartyInput"
+                "$ref": "#/$defs/DocumentPartyInput",
+                "description": "The party selling, whoever issues the document. On a `purchase_order` that is the supplier the order is sent to, printed as the Supplier."
               },
               "buyer": {
-                "$ref": "#/$defs/DocumentPartyInput"
+                "$ref": "#/$defs/DocumentPartyInput",
+                "description": "The party buying. Printed under Bill to, except on a `purchase_order`, which the buyer issues: there it heads the page as the Buyer."
               },
               "ship_to": {
                 "anyOf": [
