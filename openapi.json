@@ -114,7 +114,7 @@
           "auth"
         ],
         "summary": "Update Current User",
-        "description": "Update the authenticated account's name or email.",
+        "description": "Update the authenticated account's name.\n\nThe email is the sign-in address: a request that carries `email` is refused\nwhole with 422, and nothing in it is applied.",
         "operationId": "update_current_user",
         "requestBody": {
           "content": {
@@ -8271,6 +8271,27 @@
             "type": "string",
             "title": "Name"
           },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "email_verified": {
+            "type": "boolean",
+            "title": "Email Verified",
+            "description": "Whether a Google or password sign-in has shown this account's email verified.",
+            "default": false
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
           "plan_id": {
             "type": "string",
             "title": "Plan Id"
@@ -8284,6 +8305,7 @@
         "required": [
           "id",
           "name",
+          "created_at",
           "plan_id",
           "plan_name"
         ],
@@ -8318,7 +8340,8 @@
                 "type": "null"
               }
             ],
-            "title": "Email"
+            "title": "Email",
+            "description": "Refused: the email is the sign-in address. A request that includes it fails with 422 and changes nothing."
           }
         },
         "type": "object",
