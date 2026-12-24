@@ -162,7 +162,7 @@
           "auth"
         ],
         "summary": "Register",
-        "description": "Register a new account using a Firebase ID token.\n\nThe client authenticates with Firebase (email/password, Google, etc.)\nand sends the resulting ID token here to create an InvoicePDFs account.",
+        "description": "Register a new account using a Firebase ID token.\n\nThe client authenticates with Firebase (email/password, Google, etc.)\nand sends the resulting ID token here to create an InvoicePDFs account.\nThe token's email must be verified (403 `email_not_verified` otherwise),\nand the account is named from the token; `name` is ignored.",
         "operationId": "register",
         "requestBody": {
           "content": {
@@ -205,7 +205,7 @@
           "auth"
         ],
         "summary": "Exchange Auth Token",
-        "description": "Exchange a Firebase ID token for account info.\n\nUse this on login: the client authenticates with Firebase, sends the ID\ntoken here, and receives the InvoicePDFs account details. The Firebase\ntoken itself is used as the Bearer token for subsequent API calls.",
+        "description": "Exchange a Firebase ID token for account info.\n\nUse this on login: the client authenticates with Firebase, sends the ID\ntoken here, and receives the InvoicePDFs account details. The Firebase\ntoken itself is used as the Bearer token for subsequent API calls. The\ntoken's email must be verified (403 `email_not_verified` otherwise).",
         "operationId": "exchange_auth_token",
         "requestBody": {
           "content": {
@@ -8416,7 +8416,7 @@
               }
             ],
             "title": "Name",
-            "description": "Display name for the account"
+            "description": "Ignored. A new account is named from the verified Firebase identity."
           }
         },
         "type": "object",
