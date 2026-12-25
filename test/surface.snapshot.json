@@ -100,6 +100,12 @@
                 "type": "boolean",
                 "title": "Hide Invoicepdfs Branding",
                 "default": false
+              },
+              "show_header_total": {
+                "type": "boolean",
+                "title": "Show Header Total",
+                "description": "Print the total in the header of the first page, beside the document number and dates. false leaves it out; the totals table after the line items always shows the total. Default true. Has no effect on a template without a header total, such as `tpl_refined`, or on a delivery note, which prints no amounts.",
+                "default": true
               }
             },
             "type": "object",
@@ -1624,7 +1630,7 @@
     {
       "name": "appearance_create",
       "title": "Create branding, templates and files",
-      "description": "Add a branding profile, a logo, a custom template or a template version, or upload a file. A file goes in `params.file` as base64.\n\nSet `action` to one of these and put its fields in `params`:\n- `create_branding_profile` — Create a look: colours, logo, fonts and footer. Needs `name`. Plus 7 optional fields.\n- `upload_branding_logo` — Attach a logo image to this branding profile. Needs `profile_id`, `file`. Optional: `filename`.\n- `create_template` — Design a template of your own, starting as a `draft`. Needs `name`. Optional: `description`, `base_template_id`, `config`.\n- `duplicate_template` — Copy a custom template into a new `draft`, to change without affecting the original. Needs `template_id`.\n- `preview_template` — Render a template against sample data to see how it looks. Needs `template_id`, `data`, `template`. Optional: `version`, `document_type`, `output`.\n- `create_template_version` — Snapshot a template's current configuration as a new version. Needs `template_id`. Optional: `label`, `changelog`.\n- `upload_file` — Store a file and get an id for it. Needs `file`. Optional: `filename`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
+      "description": "Add a branding profile, a logo, a custom template or a template version, or upload a file. A file goes in `params.file` as base64.\n\nSet `action` to one of these and put its fields in `params`:\n- `create_branding_profile` — Create a look: colours, logo, fonts and footer. Needs `name`. Plus 8 optional fields.\n- `upload_branding_logo` — Attach a logo image to this branding profile. Needs `profile_id`, `file`. Optional: `filename`.\n- `create_template` — Design a template of your own, starting as a `draft`. Needs `name`. Optional: `description`, `base_template_id`, `config`.\n- `duplicate_template` — Copy a custom template into a new `draft`, to change without affecting the original. Needs `template_id`.\n- `preview_template` — Render a template against sample data to see how it looks. Needs `template_id`, `data`, `template`. Optional: `version`, `document_type`, `output`.\n- `create_template_version` — Snapshot a template's current configuration as a new version. Needs `template_id`. Optional: `label`, `changelog`.\n- `upload_file` — Store a file and get an id for it. Needs `file`. Optional: `filename`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1661,7 +1667,7 @@
     {
       "name": "appearance_change",
       "title": "Change branding, templates and files",
-      "description": "Update, publish, restore or delete branding profiles, logos, custom templates and files.\n\nSet `action` to one of these and put its fields in `params`:\n- `update_branding_profile` — Change a branding profile. Needs `profile_id`. Plus 8 optional fields.\n- `delete_branding_profile` — Remove a branding profile. Needs `profile_id`.\n- `set_default_branding_profile` — Make this the profile used when a document names none. Needs `profile_id`.\n- `delete_branding_logo` — Remove this profile's logo, leaving its colours and text intact. Needs `profile_id`.\n- `update_template` — Change a custom template. Only the fields you send are changed. Needs `template_id`. Optional: `name`, `description`, `config`.\n- `delete_template` — Remove a custom template. Needs `template_id`.\n- `publish_template` — Mark a custom template `published`. Needs `template_id`.\n- `restore_template_version` — Put a template back to the config a version recorded. Needs `template_id`, `version`.\n- `delete_file` — Remove a stored file. Needs `file_id`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
+      "description": "Update, publish, restore or delete branding profiles, logos, custom templates and files.\n\nSet `action` to one of these and put its fields in `params`:\n- `update_branding_profile` — Change a branding profile. Needs `profile_id`. Plus 9 optional fields.\n- `delete_branding_profile` — Remove a branding profile. Needs `profile_id`.\n- `set_default_branding_profile` — Make this the profile used when a document names none. Needs `profile_id`.\n- `delete_branding_logo` — Remove this profile's logo, leaving its colours and text intact. Needs `profile_id`.\n- `update_template` — Change a custom template. Only the fields you send are changed. Needs `template_id`. Optional: `name`, `description`, `config`.\n- `delete_template` — Remove a custom template. Needs `template_id`.\n- `publish_template` — Mark a custom template `published`. Needs `template_id`.\n- `restore_template_version` — Put a template back to the config a version recorded. Needs `template_id`, `version`.\n- `delete_file` — Remove a stored file. Needs `file_id`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
       "inputSchema": {
         "type": "object",
         "properties": {
