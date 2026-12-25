@@ -319,7 +319,7 @@
           "auth"
         ],
         "summary": "Request Password Reset",
-        "description": "Send a password reset email via Firebase.",
+        "description": "Email a password reset link to the address, if it has an account.\n\nThe answer is the same `200` whether or not an account exists, so this\ncannot be used to find out which addresses are registered. Each client\nmay ask 5 times per 10 minutes (`429` after that), and an address is sent\nat most one link a minute and 3 an hour; a request over that cap still\ngets the same `200` and sends nothing.",
         "operationId": "request_password_reset",
         "requestBody": {
           "content": {
@@ -338,6 +338,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthMessageResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many reset requests from this client",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
