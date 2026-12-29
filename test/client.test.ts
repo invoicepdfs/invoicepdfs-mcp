@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { createServer, type Server } from "node:http";
 import { after, before, test } from "node:test";
 
-import { InvoicePdfsClient, mediaTypeFor } from "../src/client.ts";
+import { ImageAnswer, InvoicePdfsClient, mediaTypeFor } from "../src/client.ts";
 import { BY_ID } from "../src/operations.ts";
 
 let server: Server;
@@ -25,6 +25,11 @@ before(async () => {
         type: String(req.headers["content-type"] ?? ""),
         body: Buffer.concat(chunks).toString("latin1"),
       };
+      if (req.url!.endsWith("/preview")) {
+        res.writeHead(200, { "Content-Type": "image/webp", "Content-Location": "https://x.test/a.webp" });
+        res.end(Buffer.from([0x52, 0x49, 0xff, 0x00]));
+        return;
+      }
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end('{"data":{}}');
     });
@@ -73,4 +78,14 @@ test("a required null body field is sent as null; an optional one is dropped", a
 test("media types come from the extension", () => {
   assert.equal(mediaTypeFor("Logo.JPG"), "image/jpeg");
   assert.equal(mediaTypeFor("noext"), "application/octet-stream");
+});
+
+test("a picture comes back whole, with its public link", async () => {
+  const answer: unknown = await client().call(BY_ID.get_template_preview, {
+    template_id: "tpl_graphite",
+  });
+  assert.ok(answer instanceof ImageAnswer);
+  assert.equal(answer.mediaType, "image/webp");
+  assert.equal(answer.base64, Buffer.from([0x52, 0x49, 0xff, 0x00]).toString("base64"));
+  assert.equal(answer.link, "https://x.test/a.webp");
 });

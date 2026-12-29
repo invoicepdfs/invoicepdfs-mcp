@@ -3293,8 +3293,107 @@
           "templates"
         ],
         "summary": "List Templates",
-        "description": "List the built-in designs every account can render with.\n\nUse it to find a valid template id before rendering \u2014 the `template_id`\nof `create_document_render` or `template.id` of `render_document`. Your own\ndesigns are listed separately by `list_custom_templates`.\n\nReturns `data`, every built-in template with its `template_id` (such as\n`tpl_modern`) and `name`. There is no paging; the list is short.",
+        "description": "List the built-in designs every account can render with.\n\nUse it to find a valid template id before rendering \u2014 the `template_id`\nof `create_document_render` or `template.id` of `render_document`. There are\nalmost 200, so narrow them with `search`, `category` or `color`, and offer\nthe user a few. `get_template_preview` shows what one looks like. Your own\ndesigns are listed separately by `list_custom_templates`.\n\nReturns `data`, each design with its `template_id` (such as `tpl_graphite`),\n`name`, a one-line `description`, `colors`, `tags` and a public `preview_url`\nto show the user. `pagination.has_more` says whether `limit` left some out.",
         "operationId": "list_templates",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Words the design must match, all of them, in its name, description, colours or tags, such as `navy serif` or `striped rows`.",
+              "title": "Search"
+            },
+            "description": "Words the design must match, all of them, in its name, description, colours or tags, such as `navy serif` or `striped rows`."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "basic",
+                    "colorful"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`basic` (plain, on white paper) or `colorful`.",
+              "title": "Category"
+            },
+            "description": "`basic` (plain, on white paper) or `colorful`."
+          },
+          {
+            "name": "color",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "black",
+                    "grey",
+                    "brown",
+                    "blue",
+                    "teal",
+                    "green",
+                    "red",
+                    "orange",
+                    "purple",
+                    "yellow",
+                    "pink"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A colour the design shows.",
+              "title": "Color"
+            },
+            "description": "A colour the design shows."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 500,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The most to return. All of them by default.",
+              "title": "Limit"
+            },
+            "description": "The most to return. All of them by default."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -3305,13 +3404,18 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
         "x-visibility": "public"
       }
     },
@@ -3321,7 +3425,7 @@
           "templates"
         ],
         "summary": "Get Builtin Template",
-        "description": "One built-in template: its id, name and the options it accepts.",
+        "description": "One built-in template: what it looks like and every setting it uses.",
         "operationId": "get_builtin_template",
         "security": [
           {
@@ -3337,7 +3441,7 @@
               "type": "string",
               "title": "Template Id"
             },
-            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
+            "description": "The template's `id`: a built-in one such as `tpl_orbit`, or the `id` of a custom template you created."
           }
         ],
         "responses": {
@@ -3503,7 +3607,7 @@
               "type": "string",
               "title": "Template Id"
             },
-            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
+            "description": "The template's `id`: a built-in one such as `tpl_orbit`, or the `id` of a custom template you created."
           }
         ],
         "responses": {
@@ -3551,7 +3655,7 @@
               "type": "string",
               "title": "Template Id"
             },
-            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
+            "description": "The template's `id`: a built-in one such as `tpl_orbit`, or the `id` of a custom template you created."
           }
         ],
         "requestBody": {
@@ -3609,7 +3713,7 @@
               "type": "string",
               "title": "Template Id"
             },
-            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
+            "description": "The template's `id`: a built-in one such as `tpl_orbit`, or the `id` of a custom template you created."
           }
         ],
         "responses": {
@@ -3652,7 +3756,7 @@
               "type": "string",
               "title": "Template Id"
             },
-            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
+            "description": "The template's `id`: a built-in one such as `tpl_orbit`, or the `id` of a custom template you created."
           }
         ],
         "responses": {
@@ -3702,7 +3806,7 @@
               "type": "string",
               "title": "Template Id"
             },
-            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
+            "description": "The template's `id`: a built-in one such as `tpl_orbit`, or the `id` of a custom template you created."
           }
         ],
         "responses": {
@@ -3736,7 +3840,7 @@
           "templates"
         ],
         "summary": "Get Template",
-        "description": "One built-in template: its id, name and the options it accepts.",
+        "description": "One built-in template: what it looks like and every setting it uses.\n\n`data.config` holds the settings. To make a design of your own from it, call\n`create_template` with this `template_id` as `base_template_id` and only the\nsettings to change in `config`.",
         "operationId": "get_template",
         "security": [
           {
@@ -3752,7 +3856,7 @@
               "type": "string",
               "title": "Template Id"
             },
-            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
+            "description": "The template's `id`: a built-in one such as `tpl_orbit`, or the `id` of a custom template you created."
           }
         ],
         "responses": {
@@ -3781,6 +3885,55 @@
       }
     },
     "/api/v1/templates/{template_id}/preview": {
+      "get": {
+        "tags": [
+          "templates"
+        ],
+        "summary": "Get Template Preview",
+        "description": "See a built-in template: a picture of a sample invoice printed in it.\n\nThe picture is already made, so this is free: it uses no render. To see the\ndesign with your own data, use `preview_template`, which does.",
+        "operationId": "get_template_preview",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            },
+            "description": "The template's `id`: a built-in one such as `tpl_orbit`, or the `id` of a custom template you created."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The picture. `Content-Location` is a public link to it.",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-visibility": "public"
+      },
       "post": {
         "tags": [
           "templates"
@@ -3802,7 +3955,7 @@
               "type": "string",
               "title": "Template Id"
             },
-            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
+            "description": "The template's `id`: a built-in one such as `tpl_orbit`, or the `id` of a custom template you created."
           },
           {
             "name": "version",
@@ -3904,7 +4057,7 @@
               "type": "string",
               "title": "Template Id"
             },
-            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
+            "description": "The template's `id`: a built-in one such as `tpl_orbit`, or the `id` of a custom template you created."
           }
         ],
         "responses": {
@@ -3952,7 +4105,7 @@
               "type": "string",
               "title": "Template Id"
             },
-            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
+            "description": "The template's `id`: a built-in one such as `tpl_orbit`, or the `id` of a custom template you created."
           }
         ],
         "requestBody": {
@@ -4012,7 +4165,7 @@
               "type": "string",
               "title": "Template Id"
             },
-            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
+            "description": "The template's `id`: a built-in one such as `tpl_orbit`, or the `id` of a custom template you created."
           },
           {
             "name": "version",
@@ -4072,7 +4225,7 @@
               "type": "string",
               "title": "Template Id"
             },
-            "description": "The template's `id`: a built-in one such as `tpl_classic`, or the `id` of a custom template you created."
+            "description": "The template's `id`: a built-in one such as `tpl_orbit`, or the `id` of a custom template you created."
           },
           {
             "name": "version",
@@ -8539,8 +8692,8 @@
           "template_id": {
             "type": "string",
             "title": "Template Id",
-            "description": "The template every item renders with: a built-in id such as `tpl_modern` (the default) or one of your `ctpl_` templates. An unknown id refuses the whole batch.",
-            "default": "tpl_modern"
+            "description": "The template every item renders with: a built-in id such as `tpl_graphite` (the default) or one of your `ctpl_` templates. One that does not exist prints with `tpl_graphite`, and `template_id` in the answer says so.",
+            "default": "tpl_graphite"
           },
           "template_version": {
             "anyOf": [
@@ -9227,7 +9380,7 @@
               }
             ],
             "title": "Font Family",
-            "description": "A font name as a CSS font-family, such as `Inter`, tried before the template's sans-serif fallbacks. Unset keeps the template's font.",
+            "description": "The font, one of Inter, Open Sans, Lato, Quicksand, EB Garamond, Courier Prime. Any other name prints in the fallback, DejaVu Sans. Unset keeps the template's font.",
             "examples": [
               "Inter"
             ]
@@ -9262,7 +9415,7 @@
           "show_header_total": {
             "type": "boolean",
             "title": "Show Header Total",
-            "description": "Print the total in the header of the first page, beside the document number and dates. false leaves it out; the totals table after the line items always shows the total. Default true. Has no effect on a template without a header total, such as `tpl_refined`, or on a delivery note, which prints no amounts.",
+            "description": "Print the total in the header of the first page, beside the document number and dates. false leaves it out; the totals table after the line items always shows the total. Default true. Has no effect on a delivery note, which prints no amounts.",
             "default": true
           },
           "is_default": {
@@ -9396,7 +9549,7 @@
               }
             ],
             "title": "Font Family",
-            "description": "A font name as a CSS font-family, such as `Inter`, tried before the template's sans-serif fallbacks. Unset keeps the template's font. null clears it."
+            "description": "The font, one of Inter, Open Sans, Lato, Quicksand, EB Garamond, Courier Prime. Any other name prints in the fallback, DejaVu Sans. Unset keeps the template's font. null clears it."
           },
           "header_text": {
             "anyOf": [
@@ -9423,7 +9576,7 @@
           "show_header_total": {
             "type": "boolean",
             "title": "Show Header Total",
-            "description": "Print the total in the header of the first page, beside the document number and dates. false leaves it out; the totals table after the line items always shows the total. Default true. Has no effect on a template without a header total, such as `tpl_refined`, or on a delivery note, which prints no amounts."
+            "description": "Print the total in the header of the first page, beside the document number and dates. false leaves it out; the totals table after the line items always shows the total. Default true. Has no effect on a delivery note, which prints no amounts."
           },
           "is_default": {
             "type": "boolean",
@@ -11314,8 +11467,19 @@
           "show_header_total": {
             "type": "boolean",
             "title": "Show Header Total",
-            "description": "Print the total in the header of the first page, beside the document number and dates. false leaves it out; the totals table after the line items always shows the total. Default true. Has no effect on a template without a header total, such as `tpl_refined`, or on a delivery note, which prints no amounts.",
+            "description": "Print the total in the header of the first page, beside the document number and dates. false leaves it out; the totals table after the line items always shows the total. Default true. Has no effect on a delivery note, which prints no amounts.",
             "default": true
+          },
+          "style": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateStyle"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Layout settings beyond the brand colours: header, table, total, spacing, corners, paper and panel colours, dates and thousands separators. Each one left out keeps the template's own."
           }
         },
         "type": "object",
@@ -12992,8 +13156,8 @@
           "template_id": {
             "type": "string",
             "title": "Template Id",
-            "description": "Which design to print with: a built-in template such as `tpl_modern` or `tpl_classic`, or the `id` of a custom template.",
-            "default": "tpl_modern"
+            "description": "Which design to print with: a built-in template such as `tpl_graphite` or `tpl_orbit`, or the `id` of a custom template. One that does not exist prints with `tpl_graphite`, and `template_id` in the answer says so.",
+            "default": "tpl_graphite"
           },
           "template_version": {
             "anyOf": [
@@ -13137,9 +13301,9 @@
           "id": {
             "type": "string",
             "title": "Id",
-            "description": "Which design to print with: a built-in template such as `tpl_modern` or `tpl_classic`, or the `id` of a custom template.",
+            "description": "Which design to print with: a built-in template such as `tpl_graphite` or `tpl_orbit`, or the `id` of a custom template. One that does not exist prints with `tpl_graphite`, and `template_id` in the answer says so.",
             "examples": [
-              "tpl_modern"
+              "tpl_graphite"
             ]
           },
           "version": {
@@ -13644,8 +13808,19 @@
           "show_header_total": {
             "type": "boolean",
             "title": "Show Header Total",
-            "description": "Print the total in the header of the first page, beside the document number and dates. false leaves it out; the totals table after the line items always shows the total. Default true. Has no effect on a template without a header total, such as `tpl_refined`, or on a delivery note, which prints no amounts.",
+            "description": "Print the total in the header of the first page, beside the document number and dates. false leaves it out; the totals table after the line items always shows the total. Default true. Has no effect on a delivery note, which prints no amounts.",
             "default": true
+          },
+          "style": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateStyle"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Layout settings beyond the brand colours: header, table, total, spacing, corners, paper and panel colours, dates and thousands separators. Each one left out keeps the template's own."
           }
         },
         "type": "object",
@@ -16498,6 +16673,17 @@
             "examples": [
               "Thank you for your business"
             ]
+          },
+          "style": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateStyle"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Layout settings beyond the brand colours: header, table, total, spacing, corners, paper and panel colours, dates and thousands separators. Each one left out keeps the template's own."
           }
         },
         "additionalProperties": false,
@@ -16529,8 +16715,8 @@
           "base_template_id": {
             "type": "string",
             "title": "Base Template Id",
-            "description": "The built-in design this template adjusts: `tpl_modern` (the default), `tpl_classic`, `tpl_minimal`, `tpl_bold`, `tpl_compact` or `tpl_refined`. Any other id is refused, and it cannot be changed later.",
-            "default": "tpl_modern"
+            "description": "The built-in design this template adjusts, `tpl_graphite` by default. `GET /templates` lists them all. One that does not exist is saved as the default. It cannot be changed later.",
+            "default": "tpl_graphite"
           },
           "config": {
             "$ref": "#/components/schemas/TemplateConfig",
@@ -16553,6 +16739,59 @@
             "type": "string",
             "title": "Name"
           },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "What the design looks like, in one line."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "colorful"
+            ],
+            "title": "Category",
+            "description": "`basic` is plain on white paper; `colorful` has tinted paper or filled areas."
+          },
+          "colors": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "black",
+                "grey",
+                "brown",
+                "blue",
+                "teal",
+                "green",
+                "red",
+                "orange",
+                "purple",
+                "yellow",
+                "pink"
+              ]
+            },
+            "type": "array",
+            "title": "Colors",
+            "description": "The colours it shows, the main one first."
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags",
+            "description": "Its typeface and layout, such as `serif`, `striped rows` or `side column`."
+          },
+          "preview_url": {
+            "type": "string",
+            "title": "Preview Url",
+            "description": "A picture of a sample invoice in this design (WebP, 1000 pixels wide). Public."
+          },
+          "thumbnail_url": {
+            "type": "string",
+            "title": "Thumbnail Url",
+            "description": "The same picture, 400 pixels wide. Public."
+          },
           "document_type": {
             "type": "string",
             "const": "invoice",
@@ -16561,14 +16800,25 @@
           },
           "engine": {
             "type": "string",
-            "title": "Engine"
+            "title": "Engine",
+            "default": "html-css"
+          },
+          "config": {
+            "$ref": "#/components/schemas/TemplateConfig",
+            "description": "Every setting of the design, in the shape `config` takes when creating a custom template. To adjust it, create one with this `template_id` as `base_template_id` and send only the settings to change; the rest are kept."
           }
         },
         "type": "object",
         "required": [
           "template_id",
           "name",
-          "engine"
+          "description",
+          "category",
+          "colors",
+          "tags",
+          "preview_url",
+          "thumbnail_url",
+          "config"
         ],
         "title": "TemplateDetail"
       },
@@ -16613,6 +16863,328 @@
         "type": "object",
         "title": "TemplatePatchRequest"
       },
+      "TemplateStyle": {
+        "properties": {
+          "heading_font": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9 ,\\-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heading Font",
+            "description": "The font for the title, names and the total; `font_family` sets the rest. Installed: Inter, Open Sans, Lato, Quicksand, EB Garamond, Courier Prime.",
+            "examples": [
+              "EB Garamond"
+            ]
+          },
+          "palette": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(grey|blue|indigo|teal|green|red|orange|purple|yellow|pink)-(10|[1-9])$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Palette",
+            "description": "One of a hundred colours to print the whole template in, in place of its own and the brand colours: a hue and a shade from 1 (lightest) to 10 (darkest). Hues: grey, blue, indigo, teal, green, red, orange, purple, yellow, pink. Shades 1 to 5 colour the paper; 6 to 10 fill the header, footer and total. The colour settings below still win over it.",
+            "examples": [
+              "teal-4"
+            ]
+          },
+          "page_color": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Color",
+            "description": "The paper colour, as hex. Text that would be hard to read on it is adjusted.",
+            "examples": [
+              "#FAF6EF"
+            ]
+          },
+          "panel_color": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Panel Color",
+            "description": "The fill of shaded areas: striped rows, panels and the total.",
+            "examples": [
+              "#F5F5F7"
+            ]
+          },
+          "header_color": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Header Color",
+            "description": "The fill behind the header when `header` is `band`, `card` or `sidebar`.",
+            "examples": [
+              "#1F2937"
+            ]
+          },
+          "footer_color": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Footer Color",
+            "description": "The fill behind the footer when `footer` is `band`.",
+            "examples": [
+              "#1F2937"
+            ]
+          },
+          "stripe_colors": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "type": "array",
+                "maxItems": 8,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stripe Colors",
+            "description": "The colours across the page's edge when `header` or `footer` is `stripe`.",
+            "examples": [
+              [
+                "#5B5BD6",
+                "#F76B15",
+                "#30A46C"
+              ]
+            ]
+          },
+          "header": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "plain",
+                  "rule",
+                  "band",
+                  "card",
+                  "stripe",
+                  "edge",
+                  "frame",
+                  "sidebar"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Header",
+            "description": "`plain`, `rule` (a line beneath), `band` (a filled block to the page's edges), `card` (a filled block inside the margins), `stripe` (colour along the top edge), `edge` (the accent colour down the left edge of every page), `frame` (the accent colour around every page) or `sidebar` (a filled column holding both parties and the document's details)."
+          },
+          "footer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "plain",
+                  "rule",
+                  "band",
+                  "stripe"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Footer",
+            "description": "The foot of every page: `plain`, `rule` (a line above), `band` (a filled strip) or `stripe` (colour along the bottom edge)."
+          },
+          "parties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "plain",
+                  "bar",
+                  "cards"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parties",
+            "description": "Who the document is for: `plain`, `bar` (a line of the accent colour beside each) or `cards` (each on a panel)."
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "display",
+                  "spaced_caps"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "How the document's name is set: `standard`, `display` (large) or `spaced_caps` (small, wide capitals)."
+          },
+          "title_side": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Side",
+            "description": "The side the title is on; the sender takes the other."
+          },
+          "table": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "plain",
+                  "lines",
+                  "striped",
+                  "grid",
+                  "tinted",
+                  "filled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Table",
+            "description": "The line items: `plain`, `lines` (between rows), `striped`, `grid` (every cell ruled), `tinted` (a shaded heading row) or `filled` (a heading row in the accent colour)."
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "line",
+                  "box",
+                  "solid",
+                  "band"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total",
+            "description": "The total: `line` (beneath a rule), `box` (on a panel), `solid` (on the accent colour) or `band` (across the page, with the due date)."
+          },
+          "corners": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "square",
+                  "soft",
+                  "round"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corners",
+            "description": "The corners of panels and boxes."
+          },
+          "density": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "standard",
+                  "airy"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Density",
+            "description": "Space between rows and sections."
+          },
+          "date_format": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "iso",
+                  "medium",
+                  "long",
+                  "day_first"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Format",
+            "description": "`iso` (2026-12-28), `medium` (Dec 28, 2026), `long` (December 28, 2026) or `day_first` (28 December 2026)."
+          },
+          "group_thousands": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Thousands",
+            "description": "Print $2,130.71 rather than $2130.71."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TemplateStyle",
+        "description": "Layout settings. A setting left out keeps the template's own."
+      },
       "TemplateSummary": {
         "properties": {
           "template_id": {
@@ -16622,6 +17194,59 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "What the design looks like, in one line."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "colorful"
+            ],
+            "title": "Category",
+            "description": "`basic` is plain on white paper; `colorful` has tinted paper or filled areas."
+          },
+          "colors": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "black",
+                "grey",
+                "brown",
+                "blue",
+                "teal",
+                "green",
+                "red",
+                "orange",
+                "purple",
+                "yellow",
+                "pink"
+              ]
+            },
+            "type": "array",
+            "title": "Colors",
+            "description": "The colours it shows, the main one first."
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags",
+            "description": "Its typeface and layout, such as `serif`, `striped rows` or `side column`."
+          },
+          "preview_url": {
+            "type": "string",
+            "title": "Preview Url",
+            "description": "A picture of a sample invoice in this design (WebP, 1000 pixels wide). Public."
+          },
+          "thumbnail_url": {
+            "type": "string",
+            "title": "Thumbnail Url",
+            "description": "The same picture, 400 pixels wide. Public."
           },
           "document_type": {
             "type": "string",
@@ -16633,7 +17258,13 @@
         "type": "object",
         "required": [
           "template_id",
-          "name"
+          "name",
+          "description",
+          "category",
+          "colors",
+          "tags",
+          "preview_url",
+          "thumbnail_url"
         ],
         "title": "TemplateSummary"
       },

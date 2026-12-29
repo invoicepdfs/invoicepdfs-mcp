@@ -1,5 +1,5 @@
 {
-  "instructions": "The server computes every total: send quantities and unit prices, read totals back.\n\nCalling: grouped tools take `action`, and its fields in `params`. Amounts, quantities and rates are strings (`\"2\"`, `\"90.00\"`, `\"20\"`). Dates YYYY-MM-DD; currencies ISO 4217; countries ISO 3166-1 alpha-2. A wrong `params` runs nothing and returns the schema.\n\nAsk, never guess: which seller or customer when several match; the currency when none is given, or a shared symbol ($, ¥) the seller's `default_currency` does not settle; a date that reads two ways (03/04); a tax given without its rate; whether prices include a tax; which lines a tax covers. Never derive a rate from an amount.\n\nParties (`setup_read`, `setup_create`, `setup_change`):\n- `list_business_profiles`. None: ask, then `create_business_profile` with `legal_name`, `email`, `tax_id` if they have one, `default_currency`, `address` (`line1`, `city`, `postal_code`, `country`).\n- `list_customers` with `search` before `create_customer` (`name`, `email`, `tax_id`, `billing_address`).\n- Drafts copy both: after `update_business_profile` or `update_customer`, `update_document` with just `document_id`.\n\nLine items: `name`, `quantity`, `unit_price`, optionally `discount` (`type` `percentage` or `fixed`, and `value`) and `taxes`; a whole-document discount is `discounts`.\n\nTax: each tax goes in `taxes` on the lines it covers, with `name`, `rate` as a percent (`\"20\"`, never `\"0.2\"`) and `inclusive` true when the price includes it. Only stored documents and recurring templates take a saved rate's `tax_rate_id` (`list_tax_rates`). Use only taxes the user or document states. A withholding (IRPF, ritenuta) is subtracted, which `taxes` cannot: say so.\n\nE-invoices: when a tax is VAT, ask once whether they need one. Only a yes sends `tax_scheme` `VAT`, a `unit_code` per line (`C62` each, `HUR` hour) and a `category` `code` per tax (S standard, Z zero, E exempt, AE reverse charge, K intra-EU goods, G export, O outside scope); all but S and Z need `category` `exemption_reason`. Peppol needs `electronic_address` (`scheme_id`, `value`) on both parties and a `buyer_reference`; a Dutch seller a `bank_account` (`iban`). Run `validate_compliance` before issuing; ask for what it reports.\n\nTo invoice, once both parties are known:\n1. `document_create`: `create_document` with `document_type`, `business_profile_id`, `customer_id`, `issue_date` (today unless given), `currency`, `line_items`, and `due_date` if terms are given. Leave `number` out: the next is used. A `credit_note` needs `source_document_id`; ask whether its amount includes the original's tax.\n2. `create_document_render` with `document_id` to preview; share its `download_url`.\n3. Once the user confirms the recipients (an email cannot be recalled), `document_issue` with `document_id` and `email` (`to`, a list): it finalizes, renders, emails the PDF. For Factur-X add `render` `format` `facturx_pdf`; Peppol or XRechnung is `download_document_xml` with that `profile`.\nTo bill an earlier document again (ask which if several): `get_document`, then `create_document` with its `data`'s `currency`, `line_items`, `discounts`, `shipping`, `tax_scheme`, `buyer_reference`, `ship_to.address` as `ship_to`; ask the dates.\n\nNothing stored: `document_render` with `document_type`, `data`, `template` (`id` `tpl_modern`). `data` holds `invoice_number`, `issue_date`, `currency`, `seller` and `buyer` (objects with `name`), `line_items`. `document_check`: `calculate_document` takes it for totals; `validate_compliance` takes `data` and `profile` (`peppol_bis_billing_3`, `xrechnung_ubl`, `xrechnung_cii`, `factur_x_en16931`). For a stored document use `get_document`'s `data`. `valid`: nothing fatal; `fully_checked` false: a ruleset did not run.\n\nLater: `document_transition` (`mark_paid`, `void_document`…); `create_document_payment` (`amount`, `paid_at`). `automation_create`: `create_recurring_invoice` with both ids, `frequency`, `start_date` and an `invoice_template` (the `create_document` fields plus an `invoice_number` placeholder); it makes drafts and emails nothing.",
+  "instructions": "The server computes every total: send quantities and unit prices, read totals back.\n\nCalling: grouped tools take `action`, and its fields in `params`. Amounts, quantities and rates are strings (`\"2\"`, `\"90.00\"`, `\"20\"`). Dates YYYY-MM-DD; currencies ISO 4217; countries ISO 3166-1 alpha-2. A wrong `params` runs nothing and returns the schema.\n\nAsk, never guess: which seller or customer when several match; the currency when none is given, or a shared symbol ($, ¥) the seller's `default_currency` does not settle; a date that reads two ways (03/04); a tax given without its rate; whether prices include a tax; which lines a tax covers. Never derive a rate from an amount.\n\nParties (`setup_read`, `setup_create`, `setup_change`):\n- `list_business_profiles`. None: ask, then `create_business_profile` with `legal_name`, `email`, `tax_id` if they have one, `default_currency`, `address` (`line1`, `city`, `postal_code`, `country`).\n- `list_customers` with `search` before `create_customer` (`name`, `email`, `tax_id`, `billing_address`).\n- Drafts copy both: after `update_business_profile` or `update_customer`, `update_document` with just `document_id`.\n\nLine items: `name`, `quantity`, `unit_price`, optionally `discount` (`type` `percentage` or `fixed`, and `value`) and `taxes`; a whole-document discount is `discounts`.\n\nTax: each tax goes in `taxes` on the lines it covers, with `name`, `rate` as a percent (`\"20\"`, never `\"0.2\"`) and `inclusive` true when the price includes it. Only stored documents and recurring templates take a saved rate's `tax_rate_id` (`list_tax_rates`). Use only taxes the user or document states. A withholding (IRPF, ritenuta) is subtracted, which `taxes` cannot: say so.\n\nE-invoices: when a tax is VAT, ask once whether they need one. Only a yes sends `tax_scheme` `VAT`, a `unit_code` per line (`C62` each, `HUR` hour) and a `category` `code` per tax (S standard, Z zero, E exempt, AE reverse charge, K intra-EU goods, G export, O outside scope); all but S and Z need `category` `exemption_reason`. Peppol needs `electronic_address` (`scheme_id`, `value`) on both parties and a `buyer_reference`; a Dutch seller a `bank_account` (`iban`). Run `validate_compliance` before issuing; ask for what it reports.\n\nTo invoice, once both parties are known:\n1. `document_create`: `create_document` with `document_type`, `business_profile_id`, `customer_id`, `issue_date` (today unless given), `currency`, `line_items`, and `due_date` if terms are given. Leave `number` out: the next is used. A `credit_note` needs `source_document_id`; ask whether its amount includes the original's tax.\n2. `create_document_render` with `document_id` to preview; share its `download_url`.\n3. Once the user confirms the recipients (an email cannot be recalled), `document_issue` with `document_id` and `email` (`to`, a list): it finalizes, renders, emails the PDF. For Factur-X add `render` `format` `facturx_pdf`; Peppol or XRechnung is `download_document_xml` with that `profile`.\nTo bill an earlier document again (ask which if several): `get_document`, then `create_document` with its `data`'s `currency`, `line_items`, `discounts`, `shipping`, `tax_scheme`, `buyer_reference`, `ship_to.address` as `ship_to`; ask the dates.\n\nNothing stored: `document_render` with `document_type`, `data`, `template` (`id` `tpl_graphite`). `data` holds `invoice_number`, `issue_date`, `currency`, `seller` and `buyer` (objects with `name`), `line_items`. `document_check`: `calculate_document` takes it for totals; `validate_compliance` takes `data` and `profile` (`peppol_bis_billing_3`, `xrechnung_ubl`, `xrechnung_cii`, `factur_x_en16931`). For a stored document use `get_document`'s `data`. `valid`: nothing fatal; `fully_checked` false: a ruleset did not run.\n\nLater: `document_transition` (`mark_paid`, `void_document`…); `create_document_payment` (`amount`, `paid_at`). `automation_create`: `create_recurring_invoice` with both ids, `frequency`, `start_date` and an `invoice_template` (the `create_document` fields plus an `invoice_number` placeholder); it makes drafts and emails nothing.",
   "tools": [
     {
       "name": "document_render",
@@ -104,8 +104,19 @@
               "show_header_total": {
                 "type": "boolean",
                 "title": "Show Header Total",
-                "description": "Print the total in the header of the first page, beside the document number and dates. false leaves it out; the totals table after the line items always shows the total. Default true. Has no effect on a template without a header total, such as `tpl_refined`, or on a delivery note, which prints no amounts.",
+                "description": "Print the total in the header of the first page, beside the document number and dates. false leaves it out; the totals table after the line items always shows the total. Default true. Has no effect on a delivery note, which prints no amounts.",
                 "default": true
+              },
+              "style": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/TemplateStyle"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Layout settings beyond the brand colours: header, table, total, spacing, corners, paper and panel colours, dates and thousands separators. Each one left out keeps the template's own."
               }
             },
             "type": "object",
@@ -783,9 +794,9 @@
               "id": {
                 "type": "string",
                 "title": "Id",
-                "description": "Which design to print with: a built-in template such as `tpl_modern` or `tpl_classic`, or the `id` of a custom template.",
+                "description": "Which design to print with: a built-in template such as `tpl_graphite` or `tpl_orbit`, or the `id` of a custom template. One that does not exist prints with `tpl_graphite`, and `template_id` in the answer says so.",
                 "examples": [
-                  "tpl_modern"
+                  "tpl_graphite"
                 ]
               },
               "version": {
@@ -1064,6 +1075,328 @@
             ],
             "title": "TaxCategory",
             "description": "How a tax is treated, as opposed to what it is called.\n\n`name` and `rate` do not say this: two taxes at 0% may be zero-rated,\nexempt, reverse-charge or outside scope, and EN 16931 keeps them in\nseparate VAT breakdown groups with different mandatory fields. Optional,\nso an invoice that never mentions a category calculates exactly as before."
+          },
+          "TemplateStyle": {
+            "properties": {
+              "heading_font": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9 ,\\-]+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Heading Font",
+                "description": "The font for the title, names and the total; `font_family` sets the rest. Installed: Inter, Open Sans, Lato, Quicksand, EB Garamond, Courier Prime.",
+                "examples": [
+                  "EB Garamond"
+                ]
+              },
+              "palette": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^(grey|blue|indigo|teal|green|red|orange|purple|yellow|pink)-(10|[1-9])$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Palette",
+                "description": "One of a hundred colours to print the whole template in, in place of its own and the brand colours: a hue and a shade from 1 (lightest) to 10 (darkest). Hues: grey, blue, indigo, teal, green, red, orange, purple, yellow, pink. Shades 1 to 5 colour the paper; 6 to 10 fill the header, footer and total. The colour settings below still win over it.",
+                "examples": [
+                  "teal-4"
+                ]
+              },
+              "page_color": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Page Color",
+                "description": "The paper colour, as hex. Text that would be hard to read on it is adjusted.",
+                "examples": [
+                  "#FAF6EF"
+                ]
+              },
+              "panel_color": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Panel Color",
+                "description": "The fill of shaded areas: striped rows, panels and the total.",
+                "examples": [
+                  "#F5F5F7"
+                ]
+              },
+              "header_color": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Header Color",
+                "description": "The fill behind the header when `header` is `band`, `card` or `sidebar`.",
+                "examples": [
+                  "#1F2937"
+                ]
+              },
+              "footer_color": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Footer Color",
+                "description": "The fill behind the footer when `footer` is `band`.",
+                "examples": [
+                  "#1F2937"
+                ]
+              },
+              "stripe_colors": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string",
+                      "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                    },
+                    "type": "array",
+                    "maxItems": 8,
+                    "minItems": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Stripe Colors",
+                "description": "The colours across the page's edge when `header` or `footer` is `stripe`.",
+                "examples": [
+                  [
+                    "#5B5BD6",
+                    "#F76B15",
+                    "#30A46C"
+                  ]
+                ]
+              },
+              "header": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "plain",
+                      "rule",
+                      "band",
+                      "card",
+                      "stripe",
+                      "edge",
+                      "frame",
+                      "sidebar"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Header",
+                "description": "`plain`, `rule` (a line beneath), `band` (a filled block to the page's edges), `card` (a filled block inside the margins), `stripe` (colour along the top edge), `edge` (the accent colour down the left edge of every page), `frame` (the accent colour around every page) or `sidebar` (a filled column holding both parties and the document's details)."
+              },
+              "footer": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "plain",
+                      "rule",
+                      "band",
+                      "stripe"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Footer",
+                "description": "The foot of every page: `plain`, `rule` (a line above), `band` (a filled strip) or `stripe` (colour along the bottom edge)."
+              },
+              "parties": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "plain",
+                      "bar",
+                      "cards"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Parties",
+                "description": "Who the document is for: `plain`, `bar` (a line of the accent colour beside each) or `cards` (each on a panel)."
+              },
+              "title": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "standard",
+                      "display",
+                      "spaced_caps"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Title",
+                "description": "How the document's name is set: `standard`, `display` (large) or `spaced_caps` (small, wide capitals)."
+              },
+              "title_side": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "left",
+                      "right"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Title Side",
+                "description": "The side the title is on; the sender takes the other."
+              },
+              "table": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "plain",
+                      "lines",
+                      "striped",
+                      "grid",
+                      "tinted",
+                      "filled"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Table",
+                "description": "The line items: `plain`, `lines` (between rows), `striped`, `grid` (every cell ruled), `tinted` (a shaded heading row) or `filled` (a heading row in the accent colour)."
+              },
+              "total": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "line",
+                      "box",
+                      "solid",
+                      "band"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Total",
+                "description": "The total: `line` (beneath a rule), `box` (on a panel), `solid` (on the accent colour) or `band` (across the page, with the due date)."
+              },
+              "corners": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "square",
+                      "soft",
+                      "round"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Corners",
+                "description": "The corners of panels and boxes."
+              },
+              "density": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "compact",
+                      "standard",
+                      "airy"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Density",
+                "description": "Space between rows and sections."
+              },
+              "date_format": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "iso",
+                      "medium",
+                      "long",
+                      "day_first"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Date Format",
+                "description": "`iso` (2026-12-28), `medium` (Dec 28, 2026), `long` (December 28, 2026) or `day_first` (28 December 2026)."
+              },
+              "group_thousands": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Group Thousands",
+                "description": "Print $2,130.71 rather than $2130.71."
+              }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "title": "TemplateStyle",
+            "description": "Layout settings. A setting left out keeps the template's own."
           }
         }
       },
@@ -1273,8 +1606,8 @@
               "template_id": {
                 "type": "string",
                 "title": "Template Id",
-                "description": "Which design to print with: a built-in template such as `tpl_modern` or `tpl_classic`, or the `id` of a custom template.",
-                "default": "tpl_modern"
+                "description": "Which design to print with: a built-in template such as `tpl_graphite` or `tpl_orbit`, or the `id` of a custom template. One that does not exist prints with `tpl_graphite`, and `template_id` in the answer says so.",
+                "default": "tpl_graphite"
               },
               "template_version": {
                 "anyOf": [
@@ -1591,7 +1924,7 @@
     {
       "name": "appearance_read",
       "title": "Read branding, templates and files",
-      "description": "How documents look: branding profiles, built-in and custom templates with their versions, and uploaded files.\n\nSet `action` to one of these and put its fields in `params`:\n- `list_branding_profiles` — The looks a document can be rendered in, newest first.\n- `get_branding_profile` — One branding profile. Needs `profile_id`.\n- `list_templates` — List the built-in designs every account can render with.\n- `list_custom_templates` — Templates this account has designed, newest first. Cursor-paginated. Optional: `limit`, `cursor`.\n- `get_custom_template` — One of this account's templates. Needs `template_id`.\n- `get_template` — One built-in template: its id, name and the options it accepts. Needs `template_id`.\n- `list_template_versions` — Every published version of a custom template, newest first. Needs `template_id`.\n- `get_template_version` — One version's stored configuration. Needs `template_id`, `version`.\n- `get_file` — A stored file's metadata — name, type and size. Needs `file_id`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
+      "description": "How documents look: branding profiles, built-in and custom templates with their versions, and uploaded files.\n\nSet `action` to one of these and put its fields in `params`:\n- `list_branding_profiles` — The looks a document can be rendered in, newest first.\n- `get_branding_profile` — One branding profile. Needs `profile_id`.\n- `list_templates` — List the built-in designs every account can render with. Optional: `search`, `category`, `color`, `limit`.\n- `list_custom_templates` — Templates this account has designed, newest first. Cursor-paginated. Optional: `limit`, `cursor`.\n- `get_custom_template` — One of this account's templates. Needs `template_id`.\n- `get_template` — One built-in template: what it looks like and every setting it uses. Needs `template_id`.\n- `get_template_preview` — See a built-in template: a picture of a sample invoice printed in it. Needs `template_id`.\n- `list_template_versions` — Every published version of a custom template, newest first. Needs `template_id`.\n- `get_template_version` — One version's stored configuration. Needs `template_id`, `version`.\n- `get_file` — A stored file's metadata — name, type and size. Needs `file_id`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1604,6 +1937,7 @@
               "list_custom_templates",
               "get_custom_template",
               "get_template",
+              "get_template_preview",
               "list_template_versions",
               "get_template_version",
               "get_file"

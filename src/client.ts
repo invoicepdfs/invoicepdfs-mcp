@@ -42,6 +42,15 @@ export interface ApiError {
   details?: unknown;
 }
 
+/** A picture an operation answered with, and the public link to it if it has one. */
+export class ImageAnswer {
+  constructor(
+    readonly mediaType: string,
+    readonly base64: string,
+    readonly link: string | null,
+  ) {}
+}
+
 export class InvoicePdfsClient {
   constructor(
     private readonly apiKey: string,
@@ -127,6 +136,15 @@ export class InvoicePdfsClient {
       headers,
       ...(payload !== undefined ? { body: payload } : {}),
     });
+
+    const mediaType: string = (response.headers.get("content-type") ?? "").split(";")[0]!;
+    if (response.ok && mediaType.startsWith("image/")) {
+      return new ImageAnswer(
+        mediaType,
+        Buffer.from(await response.arrayBuffer()).toString("base64"),
+        response.headers.get("content-location"),
+      );
+    }
 
     const text: string = await response.text();
     let parsed: unknown = text;

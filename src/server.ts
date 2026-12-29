@@ -27,7 +27,7 @@ import {
   type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
 
-import { InvoicePdfsClient, describeError } from "./client.js";
+import { ImageAnswer, InvoicePdfsClient, describeError } from "./client.js";
 import {
   INSTRUCTIONS,
   PromptArgumentError,
@@ -53,6 +53,17 @@ function textResult(value: unknown, isError = false) {
       },
     ],
     ...(isError ? { isError: true } : {}),
+  };
+}
+
+/** Same words as the hosted server (app/mcp/server.py). */
+function imageResult(answer: ImageAnswer) {
+  const text: string = answer.link ? `Link to show the user: ${answer.link}` : answer.mediaType;
+  return {
+    content: [
+      { type: "text" as const, text },
+      { type: "image" as const, data: answer.base64, mimeType: answer.mediaType },
+    ],
   };
 }
 
@@ -156,7 +167,8 @@ async function main(): Promise<void> {
       if (name === RENDER_TOOL) {
         return textResult(await documentRender(client, resolved.params));
       }
-      return textResult(await client.call(resolved.op, resolved.params));
+      const answer: unknown = await client.call(resolved.op, resolved.params);
+      return answer instanceof ImageAnswer ? imageResult(answer) : textResult(answer);
     } catch (err) {
       // Returned as an error result rather than thrown: the model can act on a
       // 429 or a validation message, but a transport-level failure it cannot see.

@@ -98,7 +98,7 @@ test("every public operation is one tool's action, or excluded on purpose", () =
   for (const op of Object.keys(EXCLUDED)) assert.ok(!owners.has(op), `${op} excluded and offered`);
   const orphans = [...pub.keys()].filter((op) => !owners.has(op) && !(op in EXCLUDED)).sort();
   assert.deepEqual(orphans, [], `public operations with no tool: ${orphans}`);
-  assert.equal(owners.size, 134);
+  assert.equal(owners.size, 135);
 });
 
 test("twenty-six tools, under the smallest client cap, and no generic executor", () => {
