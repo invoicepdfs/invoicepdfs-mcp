@@ -1444,7 +1444,7 @@
     {
       "name": "document_create",
       "title": "Create documents, renders, attachments and payments",
-      "description": "Store a new document as a `draft`, copy one, render a stored document to PDF, attach a file, or record a payment.\n\nSet `action` to one of these and put its fields in `params`:\n- `create_document` — Create a stored document — an invoice, quote, credit note or other type — as a `draft`. Needs `issue_date`, `currency`, `business_profile_id`, `customer_id`, `line_items`. Plus 18 optional fields.\n- `duplicate_document` — Copy a stored document into a new `draft`, and return the copy. Needs `document_id`.\n- `create_document_render` — Render a stored document to a PDF, and return a link to download it. Needs `document_id`. Optional: `template_id`, `template_version`, `page_size`, `expires_in`, `format`.\n- `create_document_attachment` — Attach an already-uploaded file to a document. Needs `document_id`, `file_id`. Optional: `label`.\n- `create_document_payment` — Record a payment received against an invoice. Needs `document_id`, `amount`, `paid_at`. Optional: `method`, `reference`, `notes`.\n\nNext: after `document_create` action `create_document`, preview it with `document_create` action `create_document_render` and give the user the `download_url` (a draft prints as \"Draft — not payable\"); once they confirm, `document_issue`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
+      "description": "Store a new document as a `draft`, copy one, render a stored document to PDF, attach a file, or record a payment.\n\nSet `action` to one of these and put its fields in `params`:\n- `create_document` — Create a stored document — an invoice, quote, credit note or other type — as a `draft`. Needs `issue_date`, `currency`, `business_profile_id`, `customer_id`, `line_items`. Plus 19 optional fields.\n- `duplicate_document` — Copy a stored document into a new `draft`, and return the copy. Needs `document_id`.\n- `create_document_render` — Render a stored document to a PDF, and return a link to download it. Needs `document_id`. Optional: `template_id`, `template_version`, `page_size`, `expires_in`, `format`.\n- `create_document_attachment` — Attach an already-uploaded file to a document. Needs `document_id`, `file_id`. Optional: `label`.\n- `create_document_payment` — Record a payment received against an invoice. Needs `document_id`, `amount`, `paid_at`. Optional: `method`, `reference`, `notes`.\n\nNext: after `document_create` action `create_document`, preview it with `document_create` action `create_document_render` and give the user the `download_url` (a draft prints as \"Draft — not payable\"); once they confirm, `document_issue`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1604,10 +1604,16 @@
           "DocumentRenderOptions": {
             "properties": {
               "template_id": {
-                "type": "string",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
                 "title": "Template Id",
-                "description": "Which design to print with: a built-in template such as `tpl_graphite` or `tpl_orbit`, or the `id` of a custom template. One that does not exist prints with `tpl_graphite`, and `template_id` in the answer says so.",
-                "default": "tpl_graphite"
+                "description": "Print this one PDF in another design than the document's own `template_id`: a built-in template such as `tpl_orbit`, or the `id` of a custom one. Leave it out to print the document as it is saved. One that does not exist prints with `tpl_graphite`, and `template_id` in the answer says so."
               },
               "template_version": {
                 "anyOf": [
@@ -1708,7 +1714,7 @@
     {
       "name": "document_change",
       "title": "Change documents and payments",
-      "description": "Edit or delete a draft document, remove an attachment, or correct or delete a recorded payment.\n\nSet `action` to one of these and put its fields in `params`:\n- `update_document` — Change a stored document while it is still a `draft`. Needs `document_id`. Plus 22 optional fields.\n- `delete_document` — Permanently remove a `draft`. Needs `document_id`.\n- `delete_document_attachment` — Detach a file from this document. The file itself is kept. Needs `document_id`, `attachment_id`.\n- `update_payment` — Correct a payment that was already recorded. Needs `payment_id`. Optional: `amount`, `paid_at`, `method`, `reference`, `notes`.\n- `delete_payment` — Remove a recorded payment. Needs `payment_id`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
+      "description": "Edit or delete a draft document, remove an attachment, or correct or delete a recorded payment.\n\nSet `action` to one of these and put its fields in `params`:\n- `update_document` — Change a stored document while it is still a `draft`. Needs `document_id`. Plus 23 optional fields.\n- `delete_document` — Permanently remove a `draft`. Needs `document_id`.\n- `delete_document_attachment` — Detach a file from this document. The file itself is kept. Needs `document_id`, `attachment_id`.\n- `update_payment` — Correct a payment that was already recorded. Needs `payment_id`. Optional: `amount`, `paid_at`, `method`, `reference`, `notes`.\n- `delete_payment` — Remove a recorded payment. Needs `payment_id`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1924,7 +1930,7 @@
     {
       "name": "appearance_read",
       "title": "Read branding, templates and files",
-      "description": "How documents look: branding profiles, built-in and custom templates with their versions, and uploaded files.\n\nSet `action` to one of these and put its fields in `params`:\n- `list_branding_profiles` — The looks a document can be rendered in, newest first.\n- `get_branding_profile` — One branding profile. Needs `profile_id`.\n- `list_templates` — List the built-in designs every account can render with. Optional: `search`, `category`, `color`, `limit`.\n- `list_custom_templates` — Templates this account has designed, newest first. Cursor-paginated. Optional: `limit`, `cursor`.\n- `get_custom_template` — One of this account's templates. Needs `template_id`.\n- `get_template` — One built-in template: what it looks like and every setting it uses. Needs `template_id`.\n- `get_template_preview` — See a built-in template: a picture of a sample invoice printed in it. Needs `template_id`.\n- `list_template_versions` — Every published version of a custom template, newest first. Needs `template_id`.\n- `get_template_version` — One version's stored configuration. Needs `template_id`, `version`.\n- `get_file` — A stored file's metadata — name, type and size. Needs `file_id`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
+      "description": "How documents look: branding profiles, built-in and custom templates with their versions, and uploaded files.\n\nSet `action` to one of these and put its fields in `params`:\n- `list_branding_profiles` — The looks a document can be rendered in, newest first.\n- `get_branding_profile` — One branding profile. Needs `profile_id`.\n- `list_templates` — List the built-in designs every account can render with. Optional: `search`, `category`, `color`, `limit`.\n- `list_custom_templates` — Templates this account has designed, newest first. Cursor-paginated. Optional: `limit`, `cursor`.\n- `get_custom_template` — One of this account's templates. Needs `template_id`.\n- `get_template` — One built-in template: what it looks like and every setting it uses. Needs `template_id`.\n- `get_template_preview` — See a template, built-in or your own: a picture of a sample invoice printed in it. Needs `template_id`.\n- `list_template_versions` — Every published version of a custom template, newest first. Needs `template_id`.\n- `get_template_version` — One version's stored configuration. Needs `template_id`, `version`.\n- `get_file` — A stored file's metadata — name, type and size. Needs `file_id`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
       "inputSchema": {
         "type": "object",
         "properties": {
