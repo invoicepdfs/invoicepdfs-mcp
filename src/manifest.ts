@@ -81,6 +81,7 @@ interface Manifest {
   instructions: string;
   risks: Record<RiskName, Risk>;
   readOnlyPost: string[];
+  notes: Record<string, string>;
   tools: Record<string, ManifestTool>;
   prompts: Record<string, ManifestPrompt>;
   excluded: Record<string, string>;
@@ -98,6 +99,11 @@ function load(): Manifest {
 }
 
 const manifest: Manifest = load();
+
+/** A next step added to an answer. See `$notesComment` in the JSON. */
+export function note(name: string, values: Record<string, string> = {}): string {
+  return manifest.notes[name]!.replace(/\{(\w+)\}/g, (_: string, key: string) => values[key]!);
+}
 
 export const RISKS: Record<RiskName, Risk> = manifest.risks;
 

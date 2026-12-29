@@ -356,6 +356,15 @@
       ]
     }
   },
+  "$notesComment": "Next steps added after an answer about templates, by both servers (app/mcp/answers.py, mcp/src/answers.ts). They are part of answers, not of the surface a client lists.",
+  "notes": {
+    "template_list": "To print in one, send its `template_id` to `document_create` (`create_document`), `document_change` (`update_document`) or as `template.id` to `document_render`. To see one, `appearance_read` action `get_template_preview`; it uses no render. To make the user their own version, `appearance_create` action `create_template` with `name`, that id as `base_template_id`, and in `config` only what should differ.",
+    "template_list_short": "Shortened to fit. Add `search` (such as `navy serif`), `color` or `category` to narrow the list and get each design's colours, tags and picture link.",
+    "template_list_empty": "No design matches all of that. Try one word of `search`, or `color` or `category` alone.",
+    "template_settings": "To make the user their own version of this, `appearance_create` action `create_template` with `name`, `base_template_id` `{template_id}` and in `config` only what should differ: colours and layout go in `config.style` under the names shown here, or set `config.style.palette` (such as `teal-8`) to recolour all of it.",
+    "template_saved": "To see it, `appearance_read` action `get_template_preview` with `template_id` `{template_id}`; it uses no render. To print in it, send that id as `template_id` on a document. To adjust it, `appearance_change` action `update_template`: `config` is replaced whole, so send everything it should keep.",
+    "template_missing": "There is no template `{asked}`, so the default, `{template_id}`, was used. Tell the user, and find the one they meant with `appearance_read` action `list_templates` (`search`) or `list_custom_templates`."
+  },
   "$promptsComment": "MCP prompts: a workflow a client offers its user by name, served by both servers. `{argument}` in `lines` is replaced by the caller's value, or by the argument's `ifMissing` when an optional one is left out; `example` is used by the tests only and never sent. `tools` lists every tool the text names: each must be on the surface an OAuth sign-in sees, and a prompt is served on a read-only endpoint only when all of its tools are read tools.",
   "prompts": {
     "invoice_from_receipt": {

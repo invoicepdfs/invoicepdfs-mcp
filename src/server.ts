@@ -39,6 +39,7 @@ import {
   type ToolSpec,
 } from "./manifest.js";
 import { DispatchError, buildTools, resolve, schemaHelp } from "./surface.js";
+import { shortTemplateList, templateNotes } from "./answers.js";
 import { documentRender } from "./tools/documentRender.js";
 
 const RENDER_TOOL = "document_render";
@@ -54,6 +55,16 @@ function textResult(value: unknown, isError = false) {
     ],
     ...(isError ? { isError: true } : {}),
   };
+}
+
+/** The answer to a call, with the next steps it leads to. */
+function answerResult(op: string, args: Record<string, unknown>, value: unknown, readOnly: boolean) {
+  const { content } = textResult(shortTemplateList(op, value) ?? value);
+  const notes = templateNotes(op, args, value, readOnly).map((text) => ({
+    type: "text" as const,
+    text,
+  }));
+  return { content: [...content, ...notes] };
 }
 
 /** Same words as the hosted server (app/mcp/server.py). */
@@ -165,10 +176,13 @@ async function main(): Promise<void> {
 
     try {
       if (name === RENDER_TOOL) {
-        return textResult(await documentRender(client, resolved.params));
+        const rendered = await documentRender(client, resolved.params);
+        return answerResult(resolved.op.operationId, resolved.params, rendered, readOnly);
       }
       const answer: unknown = await client.call(resolved.op, resolved.params);
-      return answer instanceof ImageAnswer ? imageResult(answer) : textResult(answer);
+      return answer instanceof ImageAnswer
+        ? imageResult(answer)
+        : answerResult(resolved.op.operationId, resolved.params, answer, readOnly);
     } catch (err) {
       // Returned as an error result rather than thrown: the model can act on a
       // 429 or a validation message, but a transport-level failure it cannot see.
