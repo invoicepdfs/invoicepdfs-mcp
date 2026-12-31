@@ -7993,6 +7993,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "ApiKeyCreateRequest"
       },
@@ -8120,6 +8121,7 @@
             "description": "The key's new label, up to 128 characters. The key itself is unchanged and keeps working."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name"
@@ -8418,6 +8420,7 @@
             "description": "Email address of the account"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "email"
@@ -8507,6 +8510,7 @@
             "description": "Refused: the email is the sign-in address. A request that includes it fails with 422 and changes nothing."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "AuthMePatchRequest"
       },
@@ -8567,6 +8571,7 @@
             "description": "Firebase refresh token"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "refresh_token"
@@ -8605,6 +8610,7 @@
             "description": "Ignored. A new account is named from the verified Firebase identity."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "id_token"
@@ -8637,6 +8643,7 @@
             "description": "New password"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "oob_code",
@@ -8652,6 +8659,7 @@
             "description": "Firebase ID token from client-side auth"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "id_token"
@@ -9038,6 +9046,7 @@
             "description": "Stripe price ID for the plan"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "price_id"
@@ -9093,6 +9102,7 @@
             "description": "Whether renders past the monthly quota should be billed"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "enabled"
@@ -9428,6 +9438,7 @@
             "default": false
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name"
@@ -9587,6 +9598,7 @@
             "description": "true makes this the profile documents use when they name none, clearing the previous default. false is refused with 409: make another profile the default instead."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "BrandingProfilePatchRequest"
       },
@@ -9812,6 +9824,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "legal_name"
@@ -10194,6 +10207,7 @@
             "description": "Stored with the profile for your reference; documents do not print it. A logo prints from the branding of the document or its template."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "BusinessProfilePatch"
       },
@@ -10846,6 +10860,7 @@
             "description": "Your own key-value data, stored and returned as given and never printed. Use it to keep your system's id for this record."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name"
@@ -11092,6 +11107,7 @@
             "description": "Your own key-value data, stored and returned as given and never printed. Use it to keep your system's id for this record."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "CustomerPatch"
       },
@@ -11216,6 +11232,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "to"
@@ -11407,6 +11424,7 @@
             "default": true
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "to"
@@ -11456,6 +11474,21 @@
               }
             ],
             "title": "Font Family"
+          },
+          "header_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Header Text",
+            "description": "Printed at the top of the page.",
+            "examples": [
+              "Acme Ltd"
+            ]
           },
           "footer_text": {
             "type": "string",
@@ -12119,6 +12152,22 @@
             "type": "array",
             "title": "Custom Fields"
           },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceNoteInput"
+            },
+            "type": "array",
+            "title": "Notes",
+            "description": "Printed under Notes."
+          },
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceTermInput"
+            },
+            "type": "array",
+            "title": "Terms",
+            "description": "Printed under Terms."
+          },
           "payment": {
             "anyOf": [
               {
@@ -12306,6 +12355,7 @@
             "description": "How to print it: the same options as rendering a stored document."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "email"
@@ -12624,7 +12674,8 @@
           "data": {
             "additionalProperties": true,
             "type": "object",
-            "title": "Data"
+            "title": "Data",
+            "description": "The document's content, in the shape `data` takes on the stateless endpoints such as `POST /documents/calculate` and `POST /documents/validate-compliance`, so it can be sent to them as is. Its state is on the document itself: `status`, `locale`, `source_document_id`."
           },
           "totals": {
             "$ref": "#/components/schemas/InvoiceTotalsOut"
@@ -13285,6 +13336,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "DocumentRenderOptions",
         "description": "Render options for a document that is already stored.\n\nFor ``POST /documents/{id}/renders``. The stateless\n``POST /documents/render`` takes the whole document inline instead."
@@ -13690,6 +13742,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "file_id"
@@ -15079,6 +15132,7 @@
             "default": "yearly"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name"
@@ -15184,6 +15238,7 @@
             "description": "When the counter returns to 1: `never`, `yearly` or `monthly`. A reset happens on the first number of a new year or month after a number was issued in an earlier one; it never overrides the `next_number` a sequence starts from."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "NumberingSequencePatchRequest"
       },
@@ -15338,6 +15393,7 @@
             "description": "Free-text notes kept with the payment."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "amount",
@@ -15465,6 +15521,7 @@
             "description": "Free-text notes kept with the payment. null clears it."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "PaymentPatchRequest"
       },
@@ -16579,6 +16636,7 @@
             "description": "Default treatment for this rate. A line item may override it."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -16696,6 +16754,7 @@
             "description": "Default treatment for this rate. A line item may override it. null clears it."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "TaxRatePatchRequest"
       },
@@ -16853,6 +16912,7 @@
             "description": "Brand values the template applies wherever a document leaves its own branding at the default; a document that states a value keeps it, and a value left unset here keeps the design's own."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name"
@@ -16990,6 +17050,7 @@
             "description": "Replaces the stored brand values whole, so a value left out of it becomes unset. Documents that state their own branding keep it."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "TemplatePatchRequest"
       },
@@ -17431,6 +17492,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "TemplateVersionCreateRequest"
       },
@@ -17955,6 +18017,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "url",
@@ -18149,6 +18212,7 @@
             "description": "false stops new events being delivered here while keeping the endpoint and its history; true resumes."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "WebhookEndpointPatchRequest"
       },

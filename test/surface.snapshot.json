@@ -99,6 +99,21 @@
                 ],
                 "title": "Font Family"
               },
+              "header_text": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Header Text",
+                "description": "Printed at the top of the page.",
+                "examples": [
+                  "Acme Ltd"
+                ]
+              },
               "footer_text": {
                 "type": "string",
                 "title": "Footer Text",
@@ -344,6 +359,22 @@
                 },
                 "type": "array",
                 "title": "Custom Fields"
+              },
+              "notes": {
+                "items": {
+                  "$ref": "#/$defs/InvoiceNoteInput"
+                },
+                "type": "array",
+                "title": "Notes",
+                "description": "Printed under Notes."
+              },
+              "terms": {
+                "items": {
+                  "$ref": "#/$defs/InvoiceTermInput"
+                },
+                "type": "array",
+                "title": "Terms",
+                "description": "Printed under Terms."
               },
               "payment": {
                 "anyOf": [
@@ -957,6 +988,56 @@
             "additionalProperties": false,
             "type": "object",
             "title": "InvoiceBankAccountInput"
+          },
+          "InvoiceNoteInput": {
+            "properties": {
+              "type": {
+                "type": "string",
+                "title": "Type",
+                "examples": [
+                  "note"
+                ]
+              },
+              "content": {
+                "type": "string",
+                "title": "Content",
+                "examples": [
+                  "Thank you for your business!"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "content"
+            ],
+            "title": "InvoiceNoteInput"
+          },
+          "InvoiceTermInput": {
+            "properties": {
+              "type": {
+                "type": "string",
+                "title": "Type",
+                "examples": [
+                  "term"
+                ]
+              },
+              "content": {
+                "type": "string",
+                "title": "Content",
+                "examples": [
+                  "Net 30 — payment due within 30 days of invoice date."
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "type",
+              "content"
+            ],
+            "title": "InvoiceTermInput"
           },
           "PostalAddress": {
             "properties": {
@@ -1613,6 +1694,7 @@
                 ]
               }
             },
+            "additionalProperties": false,
             "type": "object",
             "required": [
               "to"
@@ -1678,6 +1760,7 @@
                 ]
               }
             },
+            "additionalProperties": false,
             "type": "object",
             "title": "DocumentRenderOptions",
             "description": "Render options for a document that is already stored.\n\nFor ``POST /documents/{id}/renders``. The stateless\n``POST /documents/render`` takes the whole document inline instead."
