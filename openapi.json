@@ -8716,6 +8716,7 @@
             "description": "How the results are packaged: a ZIP of one PDF per item, the only packaging there is. `combine: true` is refused with 422."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "items"
@@ -8751,6 +8752,7 @@
             "description": "The whole document inline, the same object `data` is when rendering one document: `invoice_number`, `issue_date`, `currency`, the `seller` and `buyer`, and `line_items`. Checked when the batch is submitted; an invalid item refuses the whole batch with 422."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "data"
@@ -8964,6 +8966,7 @@
             "default": "zip"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "BatchOutputOptions"
       },
@@ -11482,6 +11485,7 @@
             "description": "Layout settings beyond the brand colours: header, table, total, spacing, corners, paper and panel colours, dates and thousands separators. Each one left out keeps the template's own."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "DocumentBrandingInput"
       },
@@ -11503,11 +11507,20 @@
             "description": "Which kind of document: `invoice`, `credit_note`, `debit_note`, `quote`, `receipt`, `proforma`, `purchase_order` or `delivery_note`. Types differ in title and labels, not in the shape of `data`.",
             "default": "invoice"
           },
+          "schema_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schema Version",
+            "description": "Accepted for compatibility and changes nothing: `1.0` is the only version.",
+            "default": "1.0",
+            "deprecated": true
+          },
           "data": {
             "$ref": "#/components/schemas/DocumentInvoiceDataInput",
             "description": "The whole document inline: `invoice_number`, `issue_date`, `currency`, the `seller` and `buyer`, and `line_items`, plus optional taxes, discounts, shipping, notes and payment details. Send prices and quantities only; every total is computed from them."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "data"
@@ -11548,6 +11561,14 @@
             "description": "Which kind of document: `invoice`, `credit_note`, `debit_note`, `quote`, `receipt`, `proforma`, `purchase_order` or `delivery_note`. Types differ in title and labels, not in the shape of `data`.",
             "default": "invoice"
           },
+          "schema_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schema Version",
+            "description": "Accepted for compatibility and changes nothing: `1.0` is the only version.",
+            "default": "1.0",
+            "deprecated": true
+          },
           "data": {
             "$ref": "#/components/schemas/DocumentInvoiceDataInput",
             "description": "The whole document inline: `invoice_number`, `issue_date`, `currency`, the `seller` and `buyer`, and `line_items`, plus optional taxes, discounts, shipping, notes and payment details. Send prices and quantities only; every total is computed from them."
@@ -11561,6 +11582,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "data",
@@ -11872,6 +11894,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "issue_date",
@@ -11899,6 +11922,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "label",
@@ -12116,6 +12140,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "invoice_number",
@@ -12683,6 +12708,7 @@
             "default": 3600
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "DocumentOutputOptions"
       },
@@ -12826,6 +12852,7 @@
             "description": "Network address for e-invoicing. Required by Peppol; not the tax id."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name"
@@ -13138,6 +13165,7 @@
             "description": "The design the document prints with: a built-in template or the `id` of a custom one. `tpl_graphite` by default, and in place of one that does not exist."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "DocumentPatchRequest"
       },
@@ -13195,6 +13223,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "DocumentPaymentInput"
       },
@@ -13278,6 +13307,14 @@
             "description": "Which kind of document: `invoice`, `credit_note`, `debit_note`, `quote`, `receipt`, `proforma`, `purchase_order` or `delivery_note`. Types differ in title and labels, not in the shape of `data`.",
             "default": "invoice"
           },
+          "schema_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schema Version",
+            "description": "Accepted for compatibility and changes nothing: `1.0` is the only version.",
+            "default": "1.0",
+            "deprecated": true
+          },
           "data": {
             "$ref": "#/components/schemas/DocumentInvoiceDataInput",
             "description": "The whole document inline: `invoice_number`, `issue_date`, `currency`, the `seller` and `buyer`, and `line_items`, plus optional taxes, discounts, shipping, notes and payment details. Send prices and quantities only; every total is computed from them."
@@ -13291,6 +13328,7 @@
             "description": "How the result comes back: `format`, `delivery`, `mode` and how long the download link lasts. All optional."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "data",
@@ -13330,6 +13368,7 @@
             "default": false
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "amount"
@@ -13376,6 +13415,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "id"
@@ -13471,11 +13511,20 @@
             "description": "Which kind of document: `invoice`, `credit_note`, `debit_note`, `quote`, `receipt`, `proforma`, `purchase_order` or `delivery_note`. Types differ in title and labels, not in the shape of `data`.",
             "default": "invoice"
           },
+          "schema_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schema Version",
+            "description": "Accepted for compatibility and changes nothing: `1.0` is the only version.",
+            "default": "1.0",
+            "deprecated": true
+          },
           "data": {
             "$ref": "#/components/schemas/DocumentInvoiceDataInput",
             "description": "The whole document inline: `invoice_number`, `issue_date`, `currency`, the `seller` and `buyer`, and `line_items`, plus optional taxes, discounts, shipping, notes and payment details. Send prices and quantities only; every total is computed from them."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "data"
@@ -13537,6 +13586,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "value",
@@ -13800,6 +13850,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "InvoiceBankAccountInput"
       },
@@ -13876,6 +13927,7 @@
             "description": "Layout settings beyond the brand colours: header, table, total, spacing, corners, paper and panel colours, dates and thousands separators. Each one left out keeps the template's own."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "InvoiceBrandingInput"
       },
@@ -13896,6 +13948,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "label",
@@ -14177,6 +14230,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "invoice_number",
@@ -14379,6 +14433,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "type",
@@ -14440,6 +14495,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "InvoicePaymentInput"
       },
@@ -14463,6 +14519,7 @@
             "default": false
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "amount"
@@ -14486,6 +14543,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "type",
@@ -15522,6 +15580,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "line1"
@@ -15657,6 +15716,7 @@
             "description": "Invoice payload used as template for each occurrence. Without `branding`, each invoice gets the account's default branding profile, as a document created by hand does."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "business_profile_id",
@@ -15847,6 +15907,7 @@
             "description": "The invoice each occurrence copies, replacing the stored one whole. Its number, issue date, seller and buyer are replaced every time by the schedule's own, and its due date keeps the same distance from the issue date."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "RecurringInvoicePatchRequest"
       },

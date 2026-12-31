@@ -36,6 +36,14 @@
             "description": "Which kind of document: `invoice`, `credit_note`, `debit_note`, `quote`, `receipt`, `proforma`, `purchase_order` or `delivery_note`. Types differ in title and labels, not in the shape of `data`.",
             "default": "invoice"
           },
+          "schema_version": {
+            "type": "string",
+            "const": "1.0",
+            "title": "Schema Version",
+            "description": "Accepted for compatibility and changes nothing: `1.0` is the only version.",
+            "default": "1.0",
+            "deprecated": true
+          },
           "data": {
             "type": "object",
             "$ref": "#/$defs/DocumentInvoiceDataInput",
@@ -119,6 +127,7 @@
                 "description": "Layout settings beyond the brand colours: header, table, total, spacing, corners, paper and panel colours, dates and thousands separators. Each one left out keeps the template's own."
               }
             },
+            "additionalProperties": false,
             "type": "object",
             "title": "DocumentBrandingInput"
           },
@@ -139,6 +148,7 @@
                 ]
               }
             },
+            "additionalProperties": false,
             "type": "object",
             "required": [
               "label",
@@ -356,6 +366,7 @@
                 ]
               }
             },
+            "additionalProperties": false,
             "type": "object",
             "required": [
               "invoice_number",
@@ -557,6 +568,7 @@
                 "default": 3600
               }
             },
+            "additionalProperties": false,
             "type": "object",
             "title": "DocumentOutputOptions"
           },
@@ -700,6 +712,7 @@
                 "description": "Network address for e-invoicing. Required by Peppol; not the tax id."
               }
             },
+            "additionalProperties": false,
             "type": "object",
             "required": [
               "name"
@@ -760,6 +773,7 @@
                 ]
               }
             },
+            "additionalProperties": false,
             "type": "object",
             "title": "DocumentPaymentInput"
           },
@@ -783,6 +797,7 @@
                 "default": false
               }
             },
+            "additionalProperties": false,
             "type": "object",
             "required": [
               "amount"
@@ -816,6 +831,7 @@
                 ]
               }
             },
+            "additionalProperties": false,
             "type": "object",
             "required": [
               "id"
@@ -842,6 +858,7 @@
                 ]
               }
             },
+            "additionalProperties": false,
             "type": "object",
             "required": [
               "value",
@@ -937,6 +954,7 @@
                 ]
               }
             },
+            "additionalProperties": false,
             "type": "object",
             "title": "InvoiceBankAccountInput"
           },
@@ -1021,6 +1039,7 @@
                 ]
               }
             },
+            "additionalProperties": false,
             "type": "object",
             "required": [
               "line1"
@@ -1410,7 +1429,7 @@
     {
       "name": "document_check",
       "title": "Check a document",
-      "description": "Work out a document's totals, check it, or produce its e-invoice XML, from the document inline — nothing is stored and no render is used. Use it to show the user the figures before anything is created.\n\nSet `action` to one of these and put its fields in `params`:\n- `validate_document` — Check that a document body is well-formed, without pricing, saving or rendering it. Needs `data`. Optional: `document_type`.\n- `calculate_document` — Compute a document's totals without saving or rendering it. Needs `data`. Optional: `document_type`.\n- `validate_compliance` — Check a document against an e-invoicing ruleset, without rendering it or saving a document. Needs `data`, `profile`. Optional: `document_type`.\n- `render_document_xml` — Produce the e-invoicing XML for a document supplied inline, without saving a document. Needs `data`, `profile`. Optional: `document_type`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
+      "description": "Work out a document's totals, check it, or produce its e-invoice XML, from the document inline — nothing is stored and no render is used. Use it to show the user the figures before anything is created.\n\nSet `action` to one of these and put its fields in `params`:\n- `validate_document` — Check that a document body is well-formed, without pricing, saving or rendering it. Needs `data`. Optional: `document_type`, `schema_version`.\n- `calculate_document` — Compute a document's totals without saving or rendering it. Needs `data`. Optional: `document_type`, `schema_version`.\n- `validate_compliance` — Check a document against an e-invoicing ruleset, without rendering it or saving a document. Needs `data`, `profile`. Optional: `document_type`, `schema_version`.\n- `render_document_xml` — Produce the e-invoicing XML for a document supplied inline, without saving a document. Needs `data`, `profile`. Optional: `document_type`, `schema_version`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1970,7 +1989,7 @@
     {
       "name": "appearance_create",
       "title": "Create branding, templates and files",
-      "description": "Add a branding profile, a logo, a custom template or a template version, or upload a file. A file goes in `params.file` as base64.\n\nSet `action` to one of these and put its fields in `params`:\n- `create_branding_profile` — Create a look: colours, logo, fonts and footer. Needs `name`. Plus 8 optional fields.\n- `upload_branding_logo` — Attach a logo image to this branding profile. Needs `profile_id`, `file`. Optional: `filename`.\n- `create_template` — Design a template of your own, starting as a `draft`. Needs `name`. Optional: `description`, `base_template_id`, `config`.\n- `duplicate_template` — Copy a custom template into a new `draft`, to change without affecting the original. Needs `template_id`.\n- `preview_template` — Render a template against sample data to see how it looks. Needs `template_id`, `data`, `template`. Optional: `version`, `document_type`, `output`.\n- `create_template_version` — Snapshot a template's current configuration as a new version. Needs `template_id`. Optional: `label`, `changelog`.\n- `upload_file` — Store a file and get an id for it. Needs `file`. Optional: `filename`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
+      "description": "Add a branding profile, a logo, a custom template or a template version, or upload a file. A file goes in `params.file` as base64.\n\nSet `action` to one of these and put its fields in `params`:\n- `create_branding_profile` — Create a look: colours, logo, fonts and footer. Needs `name`. Plus 8 optional fields.\n- `upload_branding_logo` — Attach a logo image to this branding profile. Needs `profile_id`, `file`. Optional: `filename`.\n- `create_template` — Design a template of your own, starting as a `draft`. Needs `name`. Optional: `description`, `base_template_id`, `config`.\n- `duplicate_template` — Copy a custom template into a new `draft`, to change without affecting the original. Needs `template_id`.\n- `preview_template` — Render a template against sample data to see how it looks. Needs `template_id`, `data`, `template`. Optional: `version`, `document_type`, `schema_version`, `output`.\n- `create_template_version` — Snapshot a template's current configuration as a new version. Needs `template_id`. Optional: `label`, `changelog`.\n- `upload_file` — Store a file and get an id for it. Needs `file`. Optional: `filename`.\n\nIf `params` does not fit the action, nothing runs and the error returns the action's JSON schema.",
       "inputSchema": {
         "type": "object",
         "properties": {
