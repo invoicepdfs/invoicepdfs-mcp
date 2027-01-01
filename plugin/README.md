@@ -22,6 +22,26 @@ Then sign in to InvoicePDFs when Claude asks. Sign-in is OAuth;
 there is no API key to paste. The free plan includes every feature and 100,000 renders
 a month, with no credit card.
 
+## Data
+
+The plugin sends data to one place: the InvoicePDFs server at `https://invoicepdfs.com/mcp`.
+The skill is text and runs no code.
+
+- **What is sent:** what you ask Claude to put in a document or look up: your business
+  details, your customers' names, email and postal addresses, line items, prices and taxes.
+  Each call carries the access token from your sign-in.
+- **What is kept:** your account, business profiles, customers, documents, and the PDFs and
+  e-invoices rendered from them, for as long as your account exists. Each call is also kept in
+  your account's API request log with its request and response bodies, as a rolling window of
+  your most recent entries.
+- **Who else receives it:** the hosting, storage and email providers named in the privacy
+  policy. When you ask for a document to be emailed, the recipient's address and the message
+  go to the email provider for delivery. Data is stored in the United States.
+- **Deletion:** email support@invoicepdfs.com and your account's data is deleted within 30
+  days, except where the law requires it to be kept.
+
+The privacy policy has the full list: https://invoicepdfs.com/privacy
+
 ## What is in it
 
 - `.mcp.json`: the InvoicePDFs MCP server (remote, streamable HTTP).
