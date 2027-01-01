@@ -79,6 +79,10 @@ render at a time over starting many in parallel.
 
 ## How it is built
 
+**API version 0.4.0.** The package bundles the spec of InvoicePDFs API
+0.4.0, the same number `server.json` records under `_meta`. `npm test` fails
+when either disagrees with the bundled `openapi.json`.
+
 **The tool surface is built from `openapi.json` and `manifest.json` at startup.**
 `src/operations.ts` reads the spec and derives each operation's input schema,
 description and HTTP call; `src/client.ts` is one executor that can run any of

@@ -47,5 +47,10 @@
         }
       ]
     }
-  ]
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "apiVersion": "0.4.0"
+    }
+  }
 }
